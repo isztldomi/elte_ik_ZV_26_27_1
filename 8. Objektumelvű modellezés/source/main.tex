@@ -1,434 +1,632 @@
-\documentclass[a4paper]{article}
+\documentclass[a4paper,11pt]{article}
 \usepackage[T1]{fontenc}
-\usepackage[magyar]{babel}
-\usepackage{url}
-\setlength{\emergencystretch}{3em}
-
-\usepackage{listings}
 \usepackage[utf8]{inputenc}
-\usepackage{graphicx}
-\usepackage{float}
-\usepackage[a4paper, margin=0.7in]{geometry}
-\usepackage{amsthm}
-\usepackage{fancyhdr}
-\usepackage{setspace}
-
-\onehalfspacing
-
-\renewcommand{\figurename}{ábra}
-\newenvironment{tetel}[1]{\paragraph{#1 \\}}{}
-
-\setlength{\headheight}{16pt}
+\usepackage[magyar]{babel}
+\usepackage{lmodern,microtype,amsmath,amssymb}
+\usepackage[margin=23mm,headheight=16pt]{geometry}
+\usepackage{fancyhdr,graphicx,float,booktabs,tabularx,enumitem,listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,babel}
+\usepackage{tcolorbox}
+\definecolor{ink}{HTML}{153553}
+\definecolor{accent}{HTML}{006964}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=accent]{hyperref}
+\hypersetup{pdftitle={8. Objektumelvű modellezés}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\renewcommand{\arraystretch}{1.25}
+\linespread{1.105}\selectfont
+\raggedbottom
 \pagestyle{fancy}
-\lhead{\it{PTI BSc Záróvizsga tételek}}
-\rhead{8. Objektumelvű modellezés}
-
-\title{\textbf{{\Large ELTE IK - Programtervező Informatikus BSc} \vspace{0.2cm} \\ {\huge Záróvizsga tételek}} \vspace{0.3cm} \\ 8. Objektumelvű modellezés}
-\author{}
-\date{}
-
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{accent} ELTE IK \quad PTI BSc}
+\fancyhead[R]{\small\sffamily 8. Objektumelvű modellezés}
+\fancyfoot[R]{\sffamily\thepage}
+\fancyfoot[L]{\small\sffamily\color{ink} Záróvizsga \quad 2026/2027. I. félév}
+\newcommand{\kiemel}[1]{\textbf{\color{accent}#1}}
+\newcommand{\proba}[2]{\begin{tcolorbox}[colback=accent!5,colframe=accent,boxrule=.5pt,arc=1mm]
+\kiemel{#1}\par #2\end{tcolorbox}}
+\newcommand{\abra}[2]{\begin{center}\includegraphics[width=#1\linewidth]{img/#2}\end{center}}
+\lstset{language=[Sharp]C,basicstyle=\small\ttfamily,keywordstyle=\color{accent}\bfseries,
+backgroundcolor=\color{ink!5},columns=fullflexible,keepspaces=true,
+showstringspaces=false,breaklines=true,frame=single,rulecolor=\color{ink!15},framesep=5pt,xleftmargin=6pt,xrightmargin=6pt}
+\tikzset{every picture/.style={font=\small\sffamily,>=Stealth,draw=ink},
+box/.style={draw=ink,fill=ink!4,minimum height=8mm,inner sep=5pt,align=center},
+lab/.style={font=\footnotesize\sffamily,align=center,fill=white,inner sep=2pt}}
 \begin{document}
-\maketitle
-
+\thispagestyle{empty}
+{\sffamily\bfseries\color{accent} ELTE IK \quad PROGRAMTERVEZŐ INFORMATIKUS BSc \hfill 2026/2027. I.}
+\par\medskip
+{\sffamily\bfseries\LARGE\color{ink} 8. Objektumelvű modellezés}\par
+{\color{accent}\rule{\linewidth}{1pt}}
+Egy túrán egyetlen hely maradt. Melyik ábrán látszik, ki foglalhat? Melyiken látjuk a résztvevők kapcsolatait és melyiken a sikeres foglalás üzeneteit? A nyolc nézetet ugyanazon a példán követjük végig.
 \subsection*{Témakörök}
 \begin{itemize}
 \item \textbf{Statikus modell} (osztálydiagram, objektumdiagram, csomagdiagram, komponensdiagram).
 \item \textbf{Dinamikus modell} (állapotgépdiagram, szekvenciadiagram, kommunikációs diagram, használatieset-diagram).
 \end{itemize}
-\smallskip
-{\small A jegyzet alapja a TMD44-féle kidolgozás (a778c36), a 2026/2027-es tételsorhoz igazítva.\\
-\url{https://github.com/TMD44/elte-ik-pti-bsc-zarovizsga}\\
-Copyright (c) 2021 TMD44. MIT-licenc, lásd a LICENSE-TMD44.txt fájlt.}
-\clearpage
-\renewcommand{\contentsname}{Tartalom}
-\setcounter{tocdepth}{2}
+
+\begingroup\small
+\renewcommand{\contentsname}{Feleletvázlat}
+\setcounter{tocdepth}{1}
 \tableofcontents
+\endgroup
+\vfill
+{\footnotesize Alapforrás: \href{https://github.com/TMD44/elte-ik-pti-bsc-zarovizsga/tree/a778c36}{TMD44 és közreműködői, ELTE IK záróvizsga-kidolgozások (a778c36)}.
+Copyright (c) 2021 TMD44. MIT-licenc: LICENSE-TMD44.txt. Átdolgozva a 2018-as tanterv 260515 jelű tételsorához. A túrafoglalási példák szemléltető modellek.}
 \clearpage
 
-\section{Az objektumelvű modellezés nézetrendszerei}
+\section{Nézetek és modellalkotás}
+A modell egy adott kérdés szempontjából lényeges tulajdonságokat emel ki. Az objektumot azonossága, állapota és viselkedése jellemzi. Az osztály a példányok közös tulajdonságait és műveleteit írja le. Az egységbezárás a műveletek mögé rejti a megvalósítást. Például a túra maga ellenőrizheti, hogy engedélyezett-e még egy foglalás.
 
-\textbf{Objektumelvű programozás} = adatabsztrakció + absztrakt adattípus + típusöröklődés
-\begin{itemize}
-    \item Absztrakció
+Az UML egységes modellezőnyelv. Egy diagram a modell egy kiválasztott részét jeleníti meg. Egyetlen rendszerhez több osztálydiagram és több különböző pillanatot bemutató objektumdiagram tartozhat. A rajzon az egymástól független elemeknek sem kell összefüggő gráfot alkotniuk.
 
-          Programozás adott szintjén a megoldás szempontjából
-          lényegtelen részletek elhanyagolása.
+\subsection{Mit akarok megtudni?}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Szerkezeti nézet} & \textbf{A diagram kérdése}\\\midrule
+Osztálydiagram & Milyen típusok és kapcsolatok megengedettek?\\
+Objektumdiagram & Milyen konkrét példányok és kapcsolatok állnak fenn?\\
+Csomagdiagram & Hogyan csoportosítjuk a modellelemeket, és milyen függőségek vannak köztük?\\
+Komponensdiagram & Mit szolgáltat, és mit igényel egy cserélhető egység?\\\midrule
+\textbf{Viselkedési nézet} & \textbf{A diagram kérdése}\\\midrule
+Állapotgépdiagram & Hogyan reagál egy foglalás az eseményekre?\\
+Szekvenciadiagram & Milyen sorrendben történnek az üzenetváltások?\\
+Kommunikációs diagram & Kik kommunikálnak egymással, milyen kapcsolatokon?\\
+Használatieset-diagram & Milyen célt érhet el a rendszerrel egy külső szereplő?\\\bottomrule
+\end{tabularx}
 
-    \item Adattípus
+\subsection{A végigvezetett példa}
+Egy túrázónak több foglalása is lehet. Minden foglalás egy túrára szól, egy férőhelyet köt le, ha visszaigazolták. A függő és a lemondott foglalás nem fogyaszt helyet. A maradék helyek száma soha nem lehet negatív. A sikeres foglalás után értesítést küldünk.
 
-          Az adattípus egy $ (A,F) $ rendezett pár, ahol $ A $ az adatok halmaza $ F $ pedig a műveletek véges halmaza. ($ \forall f \in F : f:A^n \rightarrow A $) Létezik egyszerű és összetett adattípus.\\
-          \textbf{Típusosztály:} A típus komplex leírása, mely az adott adattípus \underline{absztrakt} (PAR + EXP) és \underline{konkrét} (IMP + BODY) leírását szolgálja. Tehát:\\\\
-          Típusosztály = (PAR, EXP, IMP, BODY), ahol:\\
-          PAR = \textless paraméterek tulajdonságai \textgreater\\
-          EXP = \textless típusobjektumok halmaza és műveltei neve, szintaktikája, szemantikája \textgreater\\
-          IMP = \textless más osztályból átvett szolgáltatások \textgreater\\
-          BODY = \textless típusosztály ábrázolása, megvalósítása \textgreater\\
+\proba{Mi a különbség a statikus és a dinamikus típus között?}{A \texttt{Jarmu j = new Busz();} kifejezésben a változó deklarált típusa \texttt{Jarmu}, a hivatkozott objektum típusa már ekkor \texttt{Busz}. Felülírt virtuális metódusnál a futásidejű típus határozza meg a végrehajtott implementációt. Az öröklés nem teszi azonossá a két típus példányhalmazát.}
 
-    \item Típusöröklődés
+\clearpage
+\section{Statikus modell}
+\subsection{Osztálydiagram}
+Az osztály téglalapjában a név, az attribútumok és a műveletek külön rekeszt kaphatnak. Az attribútum alakja \texttt{név : típus}, a műveleté \texttt{név(paraméter : típus) : eredménytípus}. A láthatóság jelei a nyilvános $+$, a privát $-$, a védett \# és a csomagszintű \textasciitilde. Az absztrakt nevet dőlt betű, az osztályszintű tagot aláhúzás jelölheti.
+\begin{center}
+\begin{tikzpicture}
+\foreach \x/\name/\attr/\op in {0/Túrázó/{- név : String}/{+ jelentkezik()},5.3/Foglalás/{- állapot : Állapot}/{+ lemond()},10.6/Túra/{- kapacitás : int}/{+ szabadHely() : int}}{
+\begin{scope}[shift={(\x,0)}]
+\draw[fill=ink!4] (-1.84,0) rectangle (1.84,-2.25);
+\draw (-1.84,-.75)--(1.84,-.75) (-1.84,-1.5)--(1.84,-1.5);
+\node at (0,-.375) {\textbf{\name}};
+\node at (0,-1.125) {\attr};
+\node at (0,-1.875) {\op};
+\end{scope}}
+\draw (1.84,-1.1)--node[pos=.14,above]{1}node[pos=.80,above]{0..*}(3.46,-1.1);
+\draw (7.14,-1.1)--node[pos=.20,above]{0..*}node[pos=.86,above]{1}(8.76,-1.1);
+\end{tikzpicture}
+\end{center}
+A multiplicitást a szemközti példány felől olvassuk. Egy foglaláshoz pontosan egy túrázó és egy túra tartozik. Egy túrához nulla vagy több foglalás tartozhat. A túránként változó kapacitás külön megszorítás, amely csak a visszaigazolt foglalásokat korlátozza.
 
-          A típusöröklődés két fő formája: \textit{specializáció} és  \textit{újrafelhasználás}
-          \begin{enumerate}
-              \item A subclass átveszi az absztakt tulajdonságokat és azt az export részben használja fel
-              \item Típushalmaz, paraméterhalmazok, műveletek nevei átdefiniálódhatnak.
-              \item subclass típushalmaza = superclass típushalmaza
-          \end{enumerate}
+\kiemel{Asszociáció.} Az osztályok közti kapcsolat végén szerepnév és multiplicitás állhat. A nyitott nyílhegy az elérhető végre mutat. A navigálhatóság jelölés nélkül, külön konvenció hiányában meghatározatlan. A kapcsolat nevének olvasási iránya ettől független.
 
-          A specializáció következményei:
-          \begin{itemize}
-              \item polimorfizmus
+\begin{center}
+\begin{tikzpicture}
+\foreach \y/\a/\b in {0/Busz/Jármű,-1.1/Túracsoport/Túrázó,-2.2/Útiterv/Útitervsor}{
+\node[box,minimum width=3cm] (l) at (0,\y) {\a};
+\node[box,minimum width=3cm] (r) at (8,\y) {\b};
+\ifdim\y pt=0pt \draw[-{Triangle[open,length=3mm]}] (l)--node[lab]{általánosítás}(r);
+\else\ifdim\y pt<-2pt \draw[{Diamond[length=4mm]}-] (l)--node[lab]{kompozíció}(r);
+\else \draw[{Diamond[open,length=4mm]}-] (l)--node[lab]{megosztott aggregáció}(r);\fi\fi}
+\end{tikzpicture}
+\end{center}
+A háromszög az általánosabb osztályra mutat. A rombusz az egész oldalán van. A megosztott aggregáció pontos szemantikája modellfüggő. A túrázó a csoport feloszlása után is létezhet.
 
-                    Minden változónak két típusa van: \textit{statikus} (deklaráció során kapott) és \textit{dinamikus} (deklaráció pillanatában megegyezik a statikussal, de később megváltozhat, ha egy superclass példánynak adunk értékül egy subclass példányt)
-              \item dinamikus kötés
+\proba{Kötelező-e együtt létrehozni a kompozíció egészét és részeit?}{Nem. Az útitervhez később is adhatunk sort. A rész egyszerre legfeljebb egy kompozit egészhez tartozhat. Az egész törlésekor a még benne lévő objektumrészek is törlődnek. Ha a modell megengedi, a rész korábban leválasztható.}
 
-                    A dinamikus típusnak megfelelő kiszámítási szabály hozzárendelése a függvényhez attribútumhoz, a végrehajtás pillanatában
-          \end{itemize}
-          \paragraph{Nézetrendszerek}
-          \begin{itemize}
-              \item használati szempont
-
-                    Kinek nyújt a rendszer szolgáltatást? (Személyek vagy más rendszerek, programok)
-
-              \item Szerkezetei strukturális, statikus szempont
-
-                    Milyen egységek vannak, ezeknek mi a feladata, és hogyan kapcsolódnak egymáshoz?
-
-              \item Dinamikus szempont
-
-                    Az egyes részegységek hogyan viselkednek, milyen állapotokat vesznek fel, azokat milyen események hatására váltják? Milyen az egységek között együttműködés mechanizmusa? Időben hogyan játszódnak le közöttük az üzentek?
-
-              \item Implementációs szempont
-
-                    Milyen szoftverkomponensek, és azok között milyen kapcsolatok vannak?
-
-              \item Környezeti szempont
-
-                    A rendszer milyen hardver és szoftver erőforrást igényel a megoldás során?
-          \end{itemize}
-\end{itemize}
-\section{Statikus modell (osztálydiagram, objektumdiagram, csomag diagram, komponens diagram)}
-\subsection{Osztáldiagram}
-A megoldás szerkezetét leíró összefüggő gráf, melynek csomópontjaihoz az osztályokat, éleihez pedig az osztályok közötti relációkat (öröklődés, asszociáció, aggregáció, kompozíció) rendeljük.
-
-\noindent
-A rendszerhez csak egy osztálydiagram tartozik.
-
-\begin{description}
-    \item[Osztályok] \hfill \\
-
-        Egy osztály a következőképp néz ki:
-        \begin{figure}[H]
-            \centering
-            \includegraphics[width=0.4\textwidth]{img/osztaly.png}
-            \caption{Osztály}
-        \end{figure}
-
-        Az osztályt leíró téglalap 3 részre van osztva.
-        \begin{itemize}
-            \item Az első részbe az osztály neve kerül.
-
-                  Ha az osztály absztrakt, a nevét dőlt betűvel írjuk.
-
-            \item A második részbe az osztály attribútumai kerülnek.
-
-                  Az attribútum formátuma: \textit{Attribútumnév : Típus}
-                  A statikusságot aláhúzással jelöljük.
-                  Az attribútumok láthatóságát is fel lehet tüntetni: \textit{ publikus (+), privát (-), védett (\#)}
-
-            \item A harmadik részbe az osztály metódusai kerülnek.
-
-                  A metódusok formátuma: \textit{Metódusnév(Paraméterlista):Visszatérési érték}, ahol a paraméterlista \textit{Paraméternév:Típus} fomrátumú paraméterekből áll.
-                  Absztraktságot, statikusságot, és láthatóságot az előzőekben leírtakkal azonosan jelöljük.
-        \end{itemize}
-    \item[Osztályok közötti kapcsolatok:] \hfill \\
-
-        \begin{itemize}
-            \item öröklődés
-
-                  Két osztály közötti absztrakciós kapcsolatot jelöl
-                  \begin{figure}[H]
-                      \centering
-                      \includegraphics[width=0.2\textwidth]{img/oroklodes.png}
-                      \caption{Öröklődés}
-                  \end{figure}
-
-            \item asszociáció
-
-                  Ez a legáltalánosabb reláció két osztály között. Az asszociáció két osztály
-                  közötti absztrakt reláció, amely kétirányú társítást fejez ki. A
-                  reláció absztrakt volta azt jelenti, hogy a reláció konkretizálása osztályok
-                  objektumainak összekapcsolásában valósul meg.
-
-                  Az asszociációnak lehet:
-                  \begin{itemize}
-                      \item Neve, azonosítója
-                      \item Iránya
-                      \item Multiplicitása
-
-                            Akár egy érték, akár intervallum. A * szimbólum kitüntett szerepet kap, jelentése: bármennyi, akár nulla is. (Pl: 3, 1..4, 5..*, *)
-                      \item Szerepe
-                      \item Navigálhatósága
-
-                            A társított osztályok közül csak az egyik ismeri a másikat. (Ha nem tüntetjük fel, kölcsönös elérhetőséget feltételezünk)
-
-                            \begin{figure}[H]
-                                \centering
-                                \includegraphics[width=0.5\textwidth]{img/asszociacio.png}
-                                \caption{Asszociáció}
-                            \end{figure}
-                  \end{itemize}
-            \item aggregáció
-
-                  Az aggregáció egy speciális asszociáció, mely egész-rész kapcsolatot fejez ki. Azonban ha két osztály között aggregációs reláció áll fenn, a két osztály objektumai egymástól függetlenül is létezhetnek (Ezt un. laza tartalmazási relációnak nevezik) A relációt jellemzi ezen kívül a tranzitivitás, és a közös attribútumok illetve szolgáltatások. Különböző aggregátumoknak lehetnek közös komponenseik.
-                  \begin{figure}[H]
-                      \centering
-                      \includegraphics[width=0.5\textwidth]{img/aggregacio.png}
-                      \caption{Aggregáció}
-                  \end{figure}
-            \item kompozíció
-
-                  A kompozíció egy speciális aggregáció, mely \textit{fizikai} tartalmazást jelöl. Nem jellemzi többé az objektumok független létezése, a két objektum egyszerre jön létre és szűnik meg. Tehát a tartalmazó objektumnak gondoskodnia kell a tartalmazott létrehozásáról és megszüntetéséről. Egy komponens legfeljebb egy tartalmazó \underline{objektumhoz} tartozhat. A kompozíciós kapcsolat és az attribútum jellegű kapcsolat két objektum között szemantikailag azonos.
-                  \begin{figure}[H]
-                      \centering
-                      \includegraphics[width=0.4\textwidth]{img/kompozicio.png}
-                      \caption{Kompozíció}
-                  \end{figure}
-        \end{itemize}
-\end{description}
-
+\clearpage
 \subsection{Objektumdiagram}
-Az objektumdiagram egyszeresen összefüggő gráf, amelynek csomópontjaihoz az objektumokat, éleihez pedig az objektumok közötti összekapcsolásokat rendeljük.
+A példányspecifikáció fejlécében aláhúzva szerepel a név és a típus. A név elhagyható, például \underline{:Túra}. A rekeszekben konkrét értékek állnak. A példányok közötti vonal az asszociáció egy konkrét előfordulását jelöli. Az öröklés a típusok viszonya, ezért két példány közé nem rajzolunk általánosítást.
 
-A rendszerhez különböző időpillanatokban más-más objektumdiagram tartozhat. (Viszont mindegyiknek meg kell felelnie az osztálydiagramnak)
+\begin{center}
+\begin{tikzpicture}
+\node[box] (a) at (0,0) {\underline{anna : Túrázó}\\név = Anna};
+\node[box] (b) at (0,-2) {\underline{bela : Túrázó}\\név = Béla};
+\node[box] (f) at (5,0) {\underline{f1 : Foglalás}\\állapot = visszaigazolt};
+\node[box] (g) at (5,-2) {\underline{f2 : Foglalás}\\állapot = függő};
+\node[box] (t) at (10,-1) {\underline{kék : Túra}\\kapacitás = 2};
+\draw (a)--(f)--(t)--(g)--(b);
+\end{tikzpicture}
+\end{center}
+
+\kiemel{Olvasd le az ábráról!} Két foglalás szerepel, de csak egy visszaigazolt. Ha a rajz a túra összes foglalását mutatja, egy hely szabad. Egy részleges objektumdiagram alapján a kihagyott példányokról nem tehetünk ilyen feltevést.
+
+\subsubsection*{A modellből ellenőrizhető szabály}
+Egy $t$ túrára a foglalt helyek számát a visszaigazolt foglalások számolásával kapjuk. Az állapot megváltozásakor az alábbi invariánsnak fenn kell maradnia.
+\[
+0\leq \bigl|\{f\in t.\text{foglalások}\mid
+ f.\text{állapot}=\text{visszaigazolt}\}\bigr|\leq t.\text{kapacitás}
+\]
+\begin{lstlisting}
+enum Status { Pending, Confirmed, Rejected, Cancelled }
+record Booking(string Name, Status State);
+static int FreeSeats(int capacity, IEnumerable<Booking> bookings)
+    => capacity - bookings.Count(b => b.State == Status.Confirmed);
+\end{lstlisting}
+A C\#-részlet egy adott túra foglalásait kapja, és a pillanatkép adataiból számol. A kapacitás túllépését negatív eredmény jelezné. Egy ilyen lekérdezés önmagában nem akadályozza meg két párhuzamos foglalás ütközését.
+
+\proba{Hogyan cáfolnál meg egy hibás modellt?}{Rajzolj egy egyfős túrát két különböző visszaigazolt foglalással. Mindkét foglalás pontosan egy túrához tartozik, így a multiplicitás teljesül. A kapacitási invariáns mégis sérül. Ez megmutatja, miért van szükség mindkét kikötésre.}
+
+\clearpage
+\subsection{Csomagdiagram}
+A csomag modellelemeket rendez névtérbe. A minősített név, például \texttt{Tartomány::Foglalás}, egyértelművé teszi, melyik fogalomról beszélünk. A füllel ellátott téglalap csomagot jelöl. A szaggatott függőségi nyíl a függő elemtől a felhasznált elemhez mutat.
+\begin{center}
+\begin{tikzpicture}
+\foreach \x/\y/\id/\name in {0/0/ui/Felület,5/0/app/Alkalmazás,10/0/domain/Tartomány,5/-2.5/infra/Infrastruktúra}{
+\node[box,minimum width=3cm,minimum height=1cm] (\id) at (\x,\y) {\name};
+\draw[fill=ink!4] (\id.north west) rectangle ++(1,.27);}
+\draw[dashed,->] (ui)--(app);
+\draw[dashed,->] (app)--(domain);
+\draw[dashed,->] (infra)--node[lab,right]{értesítési szerződést használ}(app);
+\end{tikzpicture}
+\end{center}
+Az alkalmazási szolgáltatás a tartományi fogalmakkal dolgozik. Az értesítéshez szükséges interfészt az alkalmazási csomag határozza meg. A konkrét levelező az infrastruktúrában valósítja meg. A forráskód függőségének iránya így eltérhet a hívás irányától.
 
 \begin{description}
-    \item[Objektumok] \hfill \\
-        Az objektumokat az osztályokhoz hasonlóan egy téglalap írja le. Egy ilyen téglalapnak két része van. Az első részben az objektum neve (opcionális) és típusa található a következő formátumban: \textit{Objektumnév : Típus}, melyet aláhúzással tarkítunk. A második részbe az objektum attribútumai és azok értékei kerülhetnek, a következő formátumban: \textit{Attribútumnév=érték}.
-        \begin{figure}[H]
-            \centering
-            \includegraphics[width=0.2\textwidth]{img/objektum.png}
-            \caption{Objektum}
-        \end{figure}
-    \item[Objektumok közötti kapcsolatok] \hfill \\
-        Az objektumokat összekötő relációk az osztálydiagramon lévőkkel megegyezőek (Öröklődésnek ezen a szinten nincs értelme):
-        \begin{itemize}
-            \item asszociáció
-                  \begin{figure}[H]
-                      \centering
-                      \includegraphics[width=0.5\textwidth]{img/asszociacio2.png}
-                      \caption{Asszociáció}
-                  \end{figure}
-            \item aggregáció
-                  \begin{figure}[H]
-                      \centering
-                      \includegraphics[width=0.7\textwidth]{img/aggregacio2.png}
-                      \caption{Aggregáció}
-                  \end{figure}
-            \item kompozíció
-                  \begin{figure}[H]
-                      \centering
-                      \includegraphics[width=0.5\textwidth]{img/kompozicio2.png}
-                      \caption{Aggregáció}
-                  \end{figure}
-        \end{itemize}
+\item[Import] A \texttt{«import»} nyilvános névimport. Az importált nyilvános elemek az importáló névterén keresztül tovább is elérhetővé válhatnak.
+\item[Access] A \texttt{«access»} privát import. Az importáló használhatja a neveket, de ezzel nem exportálja tovább őket.
 \end{description}
 
-\subsection{Csomag diagram}
-A csomag diagram alapvetően más modell elemek csoportosítására használható, és mint ilyen, szintén minden fejlesztési fázisban használatos. A használati eset modell elkészítése során a használati eset leltár esetén már említésre került, ebben a fejezetben összefoglaljuk a részletes szabályokat. A csomag jele az UML-ben egy ``füles'' téglalap. A fül felirata lehet a csomag neve, de írható a téglalapba is. A csomagnév fölött sztereotípiát adhatunk meg, alatta megszorítást. A csomag tartalma lehet bármilyen szövegesen vagy diagrammal megadott modell elem, illetve azok halmaza. A korábban már említett használati eset leltár például használati eseteket tartalmazó csomagokból áll. A csomagok újabb csomagot is tartalmazhatnak. Egy modell elem csak egy csomaghoz tartozhat. Így a csomagok fa struktúrájú hierarchiát alkotnak, hasonlóan, mint a filerendszerek elemei, vagy a Java csomagok.
+\subsection{Komponensdiagram}
+A komponens egységbe zárja a megvalósítást. A helyettesítéshez a nyújtott és igényelt interfészeknek, valamint a viselkedési szerződéseknek is illeszkedniük kell. A port a komponens határán jelölt kapcsolódási pont, amelyhez interfészek rendelhetők.
+\begin{center}
+\begin{tikzpicture}
+\node[box] (f) at (0,0) {«component»\\Foglalás};
+\node[box] (e) at (7,0) {«component»\\Levelező};
+\draw (f.west)--(-3,0) circle (.15);
+\node[lab,above] at (-3,.25) {IFoglalás};
+\draw (f.east)--(3.2,0);
+\draw (3.5,.3) arc[start angle=90,end angle=270,radius=.3];
+\draw (e.west)--(3.65,0);
+\draw (3.5,0) circle (.15);
+\node[lab,above] at (3.5,.35) {IÉrtesítő};
+\end{tikzpicture}
+\end{center}
+A kör nyújtott, a félkör igényelt interfész. A Foglalás nyújtja az IFoglalás szolgáltatást, és igényli az IÉrtesítőt. A Levelező biztosítja az utóbbit.
 
-A <<system>> sztereotípiával jelzett csomag a legfelső szintű, az egész alkalmazást jelképező csomag. A csomagok közötti függőségek szaggatott,  nyitott hegyű nyíllal ábrázolhatjuk. A kapcsolat jellegét sztereotípiával pontosíthatjuk. Az UML csomag egyben egy névteret is képvisel, ezért egy csomagon belül nem lehet két azonos nevű modell elem. Ha egy másik csomagban levő modell elemre akarunk hivatkozni, azt a minősített nevével tehetjük meg. A minősített név tartalmazza azon csomagok neveit, amelyeken keresztül eljuthatunk az adott modell elemig. A csomagneveket a :: választja el egymástól.
+\proba{Melyik ábrát használnád szolgáltatócserénél?}{A komponensdiagramon ellenőrzöm az interfészek illeszkedését, a csomagdiagramon pedig azt, hol jelenik meg a konkrét szolgáltatótól való kódfüggés.}
 
-A csomag elemeihez public(+) és private (-) láthatóságot is rendelhetünk, hasonlóan az osztályok elemeihez.
-A minősített névvel való hivatkozás nehézkes lehet a hosszúsága miatt, és minden ilyen hivatkozásra hatással lehet a csomagok átszervezése. Ezért helyette egyszerűbb és célszerűbb a csomagok közötti hivatkozásokat a függőséget jelölő (szaggatott vonallal rajzolt) nyíllal és sztereotípiákkal jelölni (importálás). Az importált elem az importáló csomag számára látható lesz. A használható sztereotípiák:
+\clearpage
+\section{Dinamikus modell}
+\subsection{Állapotgépdiagram}
+Az állapotgép egy objektum életútját írja le. Az állapot egy időszak, amelyben az objektum egy feltételt teljesít, tevékenységet végez vagy eseményre vár. A függő foglalások neve és dátuma eltérhet, mégis ugyanazokra az eseményekre reagálhatnak azonos módon.
 
-<<import>>: nyilvános import, az importáló csomag tovább exportálhatja
+\begin{center}
+\begin{tikzpicture}
+\node[box,rounded corners] (p) at (0,0) {Függő};
+\node[box,rounded corners] (c) at (8,0) {Visszaigazolt};
+\node[box,rounded corners] (r) at (0,-2.5) {Elutasított};
+\node[box,rounded corners] (x) at (8,-2.5) {Lemondott};
+\fill (-2,0) circle (.1);
+\draw[->] (-2,0)--(p);
+\draw[->] (p)--node[lab,above]{jóváhagyás [van hely]\\ / hely lefoglalása}(c);
+\draw[->] (p)--node[lab,right]{jóváhagyás\\{[megtelt]}}(r);
+\draw[->] (c)--node[lab,right]{lemondás\\ / hely felszabadítása}(x);
+\draw (4,-3.8) circle (.19);
+\fill (4,-3.8) circle (.115);
+\draw[->] (r.south) |- (3.81,-3.8);
+\draw[->] (x.south) |- (4.19,-3.8);
+\end{tikzpicture}
+\end{center}
+Az indulást tömör koronggal jelölt kezdő pszeudoállapot mutatja. A körülkerített korong végállapot, amely az adott régió befejezését jelzi. A példában az elutasítás és a lemondás után esemény nélküli befejezési átmenet következik.
 
-<<access>>: privát import, csak az importáló csomag láthatja.
-
-Jelölése:
+\kiemel{Az átmenet felirata} \quad \texttt{esemény(paraméter) [őrfeltétel] / hatás}
 \begin{itemize}
-    \item Az importáló csomagtól közvetlenül az importált elemre mutató szaggatott nyíl
-    \item Az importáló csomagtól az importált elemet tartalmazó csomagra mutató nyíl, a sztereotípia után írva az importálandó elem neve
-    \item A két csomag között rajzolt, elemnév nélküli nyíl a teljes csomag valamennyi elemének importálását jelenti.
+\item A kiváltó esemény például jóváhagyási kérés érkezése.
+\item Az őrfeltétel logikai kifejezés. Ha hamis, az adott átmenet nem engedélyezett. Másik átmenet még lehet engedélyezett.
+\item A perjel után álló hatás az átmenet végrehajtásakor történik. Például a lemondás felszabadít egy férőhelyet.
 \end{itemize}
+Egy külső átmenet tipikus sorrendje a forrásállapot elhagyása, az átmenet hatása és a célállapotba belépés. Az állapothoz belépési (\texttt{entry}), ott végzett (\texttt{do}) és kilépési (\texttt{exit}) viselkedés is tartozhat. Belső átmenetnél nincs kilépés és újrabelépés.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.5\textwidth]{img/csomag_diagram.jpg}
-    \caption{Csomag diagram: elem importálása}
-\end{figure}
+\proba{Mit jelent az, hogy a lemondás ne adjon vissza két helyet?}{A helyet felszabadító átmenet csak a visszaigazolt állapotból indul. Egy ismételt kérésnél a foglalás már nem ebben az állapotban van. A tartós tárolásnál ezt párhuzamos kérések esetén is biztosítani kell.}
 
-\subsection{Komponens diagram}
-A komponens az UML-ben egy olyan univerzális egység, amely valamilyen szolgáltatás halmazt képvisel, azokat egy egységbe zárja. A szolgáltatásokat más komponensek interfészeken keresztül érhetik el. Egy komponens kicserélhető egy másikkal, ha ugyanolyan interfésszel rendelkezik, és ugyanazokat a szolgáltatásokat nyújtja.
-
-Egy komponens tartalmazhat más komponenseket.
-
-A komponensek fogalma jól használható a fejlesztés minden fázisában. Így jelenthet egy implementációs értelemben vett komponenst (például egy Enterprise JavaBean-t), de akár egy komplett alrendszert is (például könyvelés).
-
-A komponens jele egy téglalap a <<component>> sztereotípiával, vagy egy ikonnal megjelölve. A komponens a külvilággal csatlakozókon (port) keresztül teremt kapcsolatot. Minden csatlakozóhoz egy vagy több interfész kapcsolható. A külvilág felé szolgáltatásokat nyújtó interfészt (nyújtott interfész) egy körrel, a komponens által másoktól igényeltet (megkövetelt interfész) egy félkörrel jelöljük. A komponensek közötti kapcsolatokat az interfészek összeillesztésével ábrázolhatjuk. Egy nyújtott interfész csak egy megkövetelt interfésszel állhat kapcsolatban. (Ezt jól szemléltetik a jelölések is.)
-
-A komponens diagram jelöléseit szemlélteti az alábbi ábra, amely az esettanulmány komponens diagramjának egy részlete.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.5\textwidth]{img/komponens_diagram.jpg}
-    \caption{Komponens diagram}
-\end{figure}
-
-
-\section{Dinamikus modell (állapotdiagram, szekvenciadiagram,\\ együttműködési diagram, tevékenységdiagram)}
-
-\subsection{Állapotdiagram}
-Az állapotdiagram egy összefüggő irányított gráf, amelynek csomópontjaihoz az állapotokat rendeljük, éleihez pedig az eseményeket. (Két csúcs között több állapotátmenetet is jelölhetünk, hiszen több esemény hatására is létrejöhet)
-\begin{description}
-    \item[Állapot] \hfill \\
-        Az objektum állapotát az attribútumok konkrét értékeinek n-esével jellemezzük.
-
-        Az állapotnak van azonosítója, mely legtöbbször az állapot neve (de lehet maga az invariáns, vagy az attribútumok konkrét értéke). Az állapotot esemény hozza létre és szünteti meg. Az állapot mindaddig fennmarad, míg az attribútumok kielégítik az állapotot leíró invariánst. Az állapotot egy lekerekített téglalappal jelöljük, melyben az azonosítót tüntetjük fel.
-
-        Speciális (rendszeren kívüli) állapotok: Kezdőállapot, Végállapot
-    \item[Esemény] \hfill \\
-        Eseménynek nevezzük azt a tevékenységet, történést, amely valamely objektum állapotát megváltoztatja.
-
-        Az esemény lehet paraméteres vagy paraméter nélküli, és lehet előfeltétele. Az események között sorrendiség áll fent, így egy esemény lehet megelőző eseménye. Egy eseményt a következőképp írhatunk le:\\
-        \textless esemény \textgreater (\textless paraméterek\textgreater)[\textless feltétel\textgreater]/\textless megelőző esemény\textgreater
-
-        Az eseményeket az állapotok közötti állapotátmenetekre írjuk.
-        \begin{figure}[H]
-            \centering
-            \includegraphics[width=0.5\textwidth]{img/plane.png}
-            \caption{Repülőgép állapotgépe}
-        \end{figure}
-\end{description}
+\clearpage
 \subsection{Szekvenciadiagram}
-A szekvencia diagram az objektumok közötti üzenetváltások időbeli menetét
-szemlélteti.
-\begin{description}
-    \item[Osztályszerep] \hfill \\
-        Az osztály szerepét olyan egy vagy több objektum testesíti meg, melyek az üzenetküldés szempontjából konform módon viselkednek.
-    \item[Osztályszerep életvonal] \hfill \\
-        Az életvonal az osztályszerep időben való létezését jelenti.
-        \begin{figure}[H]
-            \centering
-            \includegraphics[width=0.3\textwidth]{img/eletvonal.png}
-            \caption{Életvonal}
-        \end{figure}
-    \item[Aktivációs életvonal] \hfill \\
-        Az aktivációs életvonal azt az állapotot jelenti, amikor az osztályszerep megtestesítői műveleteket hajtanak végre, vagy más objektumok vezérlése alatt állnak.
-        \begin{figure}[H]
-            \centering
-            \includegraphics[width=0.3\textwidth]{img/aktivacios_eletvonal.png}
-            \caption{Aktivációs életvonal}
-        \end{figure}
-    \item[Üzenet] \hfill \\
-        Az üzenet az objektumok közötti információátadás formája. Az üzenet küldésének az a célja, hogy az objektum működésbe hozza a másik objektumot. Az üzenet azok között az objektumok között jöhet létre, amelyek az objektumdiagramban kapcsolatban állnak. Az üzenetnek van azonosítója (neve, szövege), lehet paramétere, sorszáma.
+A résztvevők fejléce alatt szaggatott életvonal fut. Egy életvonal mentén felülről lefelé olvassuk az eseményeket. Az üzenet küldése megelőzi a fogadását. A különböző életvonalakon egymástól független események között a rajz önmagában nem feltétlenül határoz meg teljes sorrendet.
+\begin{center}
+\begin{tikzpicture}
+\foreach \x/\name in {0/Kliens,4/Szolgáltatás,8/Túra,12/Értesítő}{
+\node[box] at (\x,0) {\name};
+\draw[dashed] (\x,-.4)--(\x,-8.7);}
+\filldraw[fill=ink!10] (3.9,-1.4) rectangle (4.1,-8.3);
+\filldraw[fill=ink!10] (7.9,-2.4) rectangle (8.1,-3.4);
+\draw[-{Triangle}] (0,-1.4)--node[lab,above]{foglal(túra, ügyfél)}(3.9,-1.4);
+\draw[-{Triangle}] (4.1,-2.4)--node[lab,above]{helyetFoglalHaLehet()}(7.9,-2.4);
+\draw[dashed,->] (7.9,-3.4)--node[lab,above]{eredmény}(4.1,-3.4);
+\draw (-.55,-3.9) rectangle (12.55,-8.55);
+\draw (-.55,-4.5)--(.45,-4.5)--(.75,-4.2)--(.75,-3.9);
+\node[lab] at (.04,-4.18) {\textbf{alt}};
+\node[lab] at (1.75,-4.3) {[siker]};
+\draw[-{Straight Barb}] (4.1,-5.1)--node[lab,above]{visszaigazolástKüld(foglalás)}(12,-5.1);
+\draw[dashed,->] (3.9,-6.1)--node[lab,above]{visszaigazolva}(0,-6.1);
+\draw[dashed] (-.55,-6.65)--(12.55,-6.65);
+\node[lab] at (1.75,-7.05) {[megtelt]};
+\draw[dashed,->] (3.9,-8)--node[lab,above]{nincs hely}(0,-8);
+\end{tikzpicture}
+\end{center}
+A tömör háromszögű szinkron hívásnál a hívó vár a visszatérésre. A nyitott fejű aszinkron üzenet után továbbhaladhat. A visszatérés szaggatott nyíllal ábrázolható. A keskeny téglalap a végrehajtás időszakát jelzi. Az értesítés itt aszinkron, az ügyfél a foglalás eredményét kapja meg, a levél kézbesítéséről nincs garancia.
 
-\end{description}
-\subsection{Együttműködési diagram}
-Az együttműködési diagram azt hivatott bemutatni, hogy miként működnek együtt az osztályok objektumai, milyen üzenetek cseréje révén valósul meg ez az együttműködés.
-(Csak azok az objektumok relevánsak, amelyek osztályait az osztálydiagramban asszociációs kapcsolat köt össze. A diagram mutatja ezt az összekapcsolást és az ehhez tartozó
-üzenetváltásokat, ezért az együttműködési diagram az objektumdiagram bizonyos értelemben vett kiterjesztésének tekinthető.)
+\kiemel{Kombinált fragmentumok.} Az \texttt{alt} alternatív ágakat jelöl, amelyek közül az őrfeltételek alapján választunk. Az \texttt{opt} egyetlen feltételes részt, a \texttt{loop} ismétlést, a \texttt{par} párhuzamosan végrehajtható részeket ír le. A példában a két őrfeltétel kizárja egymást.
 
-Az üzenet küldését egy nyíl mutatja, amely az asszociáció mellett kap helyet és a címzett irányába mutat. Az üzenet azonosítója a nyíl mentén helyezkedik el. Az üzenetnek lehet argumentuma és eredménye. Ezeket egy kis körből induló nyíl mellett helyezzük el, ahol a nyíl az információ áramlásának irányát mutatja.
+\proba{Miért egyetlen hívás a férőhely ellenőrzése és lekötése?}{Két külön hívás közt másik ügyfél lefoglalhatná az utolsó helyet. A művelet szerződésében rögzíteni kell az atomiságot. Egyetlen nyíl ezt önmagában nem bizonyítja.}
 
-
-\subsection{Tevékenységdiagram}
-A tevékenységdiagram (aktivációs diagram) a probléma megoldásának lépéseit szemlélteti, a párhuzamosan zajló vezérlési folyamatokkal együtt.
-
-Ha egy tevékenységet
-egy másik tevékenység követ közvetlenül, akkor a két tevékenységet
-nyíllal kötjük össze. Ha adatot (objektumot) ad át egy tevékenység
-egy másik tevékenységnek, akkor a küldő tevékenységből szaggatott
-nyíl vezet az objektumot reprezentáló téglalaphoz, és a téglalaptól
-szaggatott nyíl mutat a fogadó tevékenységre. A téglalapban szögletes
-zárójelek között megadhatjuk az objektum állapotát, státuszát is.
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.3\textwidth]{img/tevekenyseg.png}
-    \caption{Objektum átadás}
-\end{figure}
-
-Lehetőség van arra, hogy bizonyos feltételek teljesülése esetén eltérő
-tevékenységeket hajtsunk végre, illetve tevékenységek végrehajtását
-feltételekhez kössük. Ekkor egy rombuszt kell elhelyeznünk a diagramban,
-amelyből kivezető nyilakra írjuk a feltételeket.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.4\textwidth]{img/tevekenyseg2.png}
-    \caption{Feltétel ábrázolása}
-\end{figure}
-
+\clearpage
 \subsection{Kommunikációs diagram}
+Ugyanazt az interakciót a résztvevők kapcsolataira helyezett üzenetekkel is megadhatjuk. A résztvevők elhelyezése szabadabb, ezért az üzenetek sorrendjét számozással jelöljük. Az UML korábbi változataiban erre az ábrázolásra használták az együttműködési diagram elnevezést.
+\begin{center}
+\begin{tikzpicture}
+\node[box] (k) at (0,0) {Kliens};
+\node[box] (s) at (5,0) {Szolgáltatás};
+\node[box] (t) at (11,0) {Túra};
+\node[box] (e) at (5,-3.2) {Értesítő};
+\draw (k)--(s)--(t) (s)--(e);
+\draw[->] (.7,.7)--node[lab,above]{1: foglal()}(3.8,.7);
+\draw[->] (6.2,.7)--node[lab,above]{1.1: helyetFoglalHaLehet()}(10.6,.7);
+\draw[->] (5.35,-.65)--node[lab,right]{1.2 [siker]:\\visszaigazolástKüld()}(5.35,-2.55);
+\end{tikzpicture}
+\end{center}
+Az 1-es kérés feldolgozása során indul az 1.1-es hívás. Az 1.2-es üzenet csak sikeres eredménynél követi. A ponttal tagolt sorszám beágyazást is jelöl. Az ábrán az áttekinthetőség kedvéért a visszatérési üzeneteket elhagytuk.
 
-A kommunikációs diagram, a szekvencia diagramhoz hasonlóan, objektumok közötti üzenetváltásokat képes ábrázolni, azonban ebben az esetben nem az üzenetváltások időbeliségére helyezzük a hangsúlyt, hanem az üzenetváltásokban részvevő objektumok közötti kapcsolatokra. A szekvencia diagramon az objektumok kapcsolata csak közvetve jelenik meg, azáltal, hogy mely elemek között van interakció. A kommunikációs diagramon az együttműködő objektumok az osztálydiagramoknál már megismert, asszociációkat jelző vonalakkal (nyilakkal) vannak összekötve. Az üzenetek időbeli sorrendjét az üzeneteket számozása jelzi.
+A kapcsolódás létrejöhet tartós objektumkapcsolatból, de egy művelet paraméterként is megkaphatja a címzettet. Ehhez nem feltétlenül kell az osztálydiagramon két osztály között tartós asszociációt felvenni.
 
-A kommunikációs diagramon is szerepelhet aktor, mint az üzenet forrása vagy címzettje.
+\subsubsection*{Hogyan rajzold át az egyik diagramot a másikba?}
+\begin{enumerate}
+\item Vedd át a releváns életvonalakat résztvevőként. Azonos neveket használj, hogy a szerepek egyértelműek maradjanak.
+\item Kösd össze az üzenetet váltó résztvevőket. A nyilak a fogadó felé mutassanak.
+\item A hívások sorrendjét és egymásba ágyazását számozással add meg. Vidd át a feltételeket is. A sikerág értesítése nem kerülhet a sikertelen forgatókönyvbe.
+\end{enumerate}
 
-Jelölni lehet, ha egy objektum aktív (önállóan képes üzenetet küldeni), illetve ha egy üzenet nem egy objektumhoz, hanem azonos osztályhoz tartozó objektumok egy halmazához irányul (multiobjektum).
+\proba{Melyik nézethez nyúlnál hibakereséskor?}{Ha az értesítés a foglalás lezárása előtt indul, a szekvenciadiagramon vizsgáld a sorrendet. Ha a kliens közvetlenül eléri a levelezőt, a kommunikációs diagram jobban kiemeli a váratlan kapcsolatot. Összetett párhuzamos vezérléshez a szekvenciadiagram több eszközt kínál.}
 
-Példaként rajzoljuk meg egy bank automatából való készpénzfelvétel kommunikációs diagramját. Feltételezzük, hogy az ügyfél a kártya beolvasásával és a PIN lód megadásával már azonosította magát, és a lehetséges funkciók közül kiválasztotta a készpénzfelvételt.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.4\textwidth]{img/kommunikacios_diagram.jpg}
-    \caption{Kommunikációs diagram}
-\end{figure}
-
-\section{Használati esetek diagramja}
-A használati esetek diagramja a felhasználók szempontjából kívánja
-szemléltetni azt, hogy a rendszer miként működik, függetlenül attól,
-hogy a szolgáltatásait hogyan valósítja meg.
-
-\noindent
-A diagram részei:
-\begin{itemize}
-    \item használati esetek
-    \item felhasználók
-    \item felhasználási relációk
-\end{itemize}
-
-A használati esetek a rendszer funkcióinak összefoglalásai, szolgáltatási
-egységek. Ez az egység az akcióknak egy olyan sorozata, amelyekkel
-a rendszer a felhasználók egy csoportjával működik együtt.
-
-A használati esetet egy ovális alakzattal jelöljük. A használati eseteket téglalapba foglaljuk, ez jelzi a rendszer határait.
-
-A felhasználók az adott rendszeren kívüli egységek, más programrendszerek,
-alrendszerek, osztályok, illetve személyek lehetnek. Ezek
-aktor szerepet töltenek be. A diagramon egy pálcikaember figurával jelöljük.
-
-A felhasználási relációk kapcsolják össze a használati eseteket a
-felhasználókkal. A relációk egymással is kapcsolatban állhatnak, amit
-a diagramban fel lehet tüntetni. A lehetséges relációk a következők:
-\begin{itemize}
-    \item asszociáció \\
-          Egy felhasználó és egy használati eset közötti kapcsolatot jelez. (Egyszerű vonal)
-    \item általánosítás \\
-          Az egyik használati eset a másik általánosabb formája. (Egyszerű vonal, végén fehér háromszöggel)
-    \item kiterjesztés \\
-          Az egyik használati eset a másikat terjeszti ki. Ennek
-          során viselkedéseket illeszt be megadott beszúrási pontoknál. (Szaggatott nyíl $\ll$extend$\gg$ felirattal)
-    \item tartalmazás \\
-          Az egyik használati eset tartalmazza a másik viselkedését  (Szaggatott nyíl $\ll$include$\gg$ felirattal)
-\end{itemize}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.7\textwidth]{img/hasznalatieset.png}
-    \caption{Használati esetek diagramja}
-\end{figure}
-\section{Egy példa nyolc nézetben}
-Egy túrázó helyet foglal egy vezetett túrára. A nyolc diagram ugyanazt a rendszert írja le, de más kérdésre válaszol.
+\clearpage
+\subsection{Használatieset-diagram}
+Az aktor a rendszeren kívüli szerep. Egy személy több szerepet is betölthet, és külső szolgáltatás is lehet aktor. A használati eset az aktor számára értéket adó eredményt írja le. A téglalap a vizsgált rendszer határa. A belső megvalósítás lépéseit más diagramokon bontjuk ki.
+\begin{center}
+\begin{tikzpicture}[uc/.style={ellipse,draw,fill=ink!4,minimum height=1.15cm,align=center}]
+\draw (0,1.3) rectangle (12,-4.7);
+\node[anchor=west] at (.15,.9) {\textbf{Túrafoglalási rendszer}};
+\draw (-1.6,.5) circle (.2) (-1.6,.3)--(-1.6,-.4) (-2,.1)--(-1.2,.1)
+(-1.95,-.85)--(-1.6,-.4)--(-1.25,-.85);
+\node at (-1.6,-1.2) {Túrázó};
+\node[uc] (book) at (2.6,-.3) {Helyfoglalás};
+\node[uc] (check) at (9.4,-.3) {Kapacitás\\ellenőrzése};
+\node[uc] (ins) at (2.6,-3.5) {Biztosításkötés};
+\draw (-1.2,.1)--(book);
+\draw[dashed,-{Straight Barb}] (book)--node[lab,above]{«include»}(check);
+\draw[dashed,-{Straight Barb}] (ins)--node[lab,right]{«extend»\\{[biztosítást kér]}}(book);
+\end{tikzpicture}
+\end{center}
 \begin{description}
-\item[Osztálydiagram.] Egy Foglalás pontosan egy Túrázóhoz és egy Túrához tartozik. Egy Túrához $0..*$ Foglalás kapcsolódhat. A férőhelykorlát külön megszorítás: az aktív foglalások száma legfeljebb a kapacitás.
-\item[Objektumdiagram.] Egy adott pillanatban az \underline{anna:Túrázó} és a \underline{kék:Túra} példányt az \underline{f1:Foglalás} kapcsolja össze. Az f1 állapota visszaigazolt.
-\item[Csomagdiagram.] A felület csomag függ az alkalmazási szolgáltatásoktól, azok a tartományi modelltől. A függőségi nyíl a használt csomag felé mutat.
-\item[Komponensdiagram.] A foglalási komponens foglalási interfészt nyújt a webes kliensnek, és értesítési interfészt igényel a levelező komponenstől.
-\item[Állapotgépdiagram.] A foglalás a függő állapotból a jóváhagyás eseményére, a $[\mathrm{vanHely}]$ őrfeltétel mellett visszaigazolttá válik. Az átmenet hatása a férőhely lefoglalása. Lemondáskor a hely felszabadul.
-\item[Szekvenciadiagram.] A kliens foglalást kér, a szolgáltatás megpróbálja lefoglalni a helyet. Az \texttt{alt} keret sikerágán értesítést küld, a másik ágon a megtelt túrát jelzi. Az idő lefelé halad.
-\item[Kommunikációs diagram.] Ugyanezen résztvevők kapcsolataira kerülnek az üzenetek: 1 foglalás, 1.1 helyfoglalási kísérlet, 1.2 $[$siker$]$ értesítés. A számozás a hívások egymásba ágyazását is mutatja.
-\item[Használatieset-diagram.] A Túrázó aktor célja a Helyfoglalás. A mindig végrehajtott kapacitásellenőrzés külön használati esetként \texttt{<<include>>} kapcsolattal emelhető ki. A választható biztosításkötésből \texttt{<<extend>>} nyíl mutathat a Helyfoglalásra.
+\item[Asszociáció] A túrázó részt vesz a helyfoglalásban. A vonal nem a hívások sorrendjét ábrázolja.
+\item[Include] A beillesztő esetből a bevont esetbe mutat. A foglalás során mindig ellenőrizzük a kapacitást.
+\item[Extend] A kiterjesztő esetből az önmagában is értelmes alap felé mutat. A biztosítás a megfelelő kiterjesztési ponton, a feltétel teljesülésekor adódik hozzá.
+\item[Általánosítás] A speciális aktorból vagy használati esetből az általános felé mutat az üres háromszögű nyíl. A törzsutas például a túrázó speciális szerepe lehet.
 \end{description}
-\textbf{Konzisztenciaellenőrzés.} Ha két kérés érkezik az utolsó helyre, a kapacitás ellenőrzését és a foglalás mentését egyetlen atomi műveletként kell kezelni. A szekvenciadiagram sikerága így összhangban marad az osztálydiagram megszorításával.
+
+\kiemel{Szöveges forgatókönyv.} Azonosított túrázó kiválaszt egy meghirdetett túrát. A rendszer ellenőrzi a kapacitást és siker esetén lefoglal egy helyet, majd elindítja a visszaigazolást. Ha a túra megtelt, a foglalást elutasítja. Az elutasítás az alapeset alternatív kimenete, önmagában nem indokol új \texttt{extend} kapcsolatot.
+
+\proba{Melyik irányba rajzolod a két szaggatott nyilat?}{A foglalás használja az ellenőrzést, tehát az \texttt{include} az ellenőrzésre mutat. A biztosítás bővíti a foglalást, tehát az \texttt{extend} a foglalásra mutat.}
+
+\clearpage
+\section{Összefüggések és szóbeli próba}
+\subsection{Két kérés az utolsó helyre}
+A példában Anna már foglalt, Béla és Csilla egyszerre jelentkezik. A kétfős túrához mindketten még egy szabad helyet látnak. Ha az ellenőrzés és a foglalás külön történik, két visszaigazolás is születhet. Kövesd végig a javítást az alábbi sorrendben.
+
+\begin{enumerate}
+\item \kiemel{Használati eset.} Az egyik jelentkező visszaigazolást kap, a másik értesül arról, hogy a túra megtelt.
+\item \kiemel{Osztálydiagram.} A túra foglalásainak száma tetszőleges lehet, a visszaigazoltak száma legfeljebb a kapacitás.
+\item \kiemel{Objektumdiagram.} Rajzold meg a művelet utáni állapotot. Ha Béla kapta a helyet, Anna és Béla foglalása visszaigazolt, Csilláé elutasított.
+\item \kiemel{Állapotgép.} A két függő foglalás eltérő átmenetet jár be. A feltételt a döntés pillanatában kell vizsgálni.
+\item \kiemel{Szekvencia.} Mutasd meg a két kérésnél az atomi műveletet, majd az eltérő válaszokat. Az értesítő csak a sikerágon kap visszaigazolási feladatot.
+\item \kiemel{Kommunikáció.} Az előző rajz résztvevőit és feltételeit tartsd meg. Az üzenetszámokkal add meg a hívási hierarchiát.
+\item \kiemel{Komponens.} Azonosítsd, melyik komponens vállalja a kapacitás szabályának betartását, és melyik küldi a levelet.
+\item \kiemel{Csomag.} Ellenőrizd, hogy a foglalási logika a szükséges interfésztől függ. A konkrét levelező cseréje ne érintse a kapacitás számítását.
+\end{enumerate}
+
+\proba{Mi az állapotgép és a szekvencia közötti különbség?}{Az állapotgép egy foglalás megengedett életútjait írja le. A szekvencia több résztvevő együttműködését mutatja egy forgatókönyvben. A visszaigazolási üzenetnek az állapotgép szerint is megengedett átmenethez kell tartoznia.}
+\proba{Mit változtatna a várólista?}{A megtelt ág egy új, várólistás állapotba vezethet. Egy lemondás után új esemény kezdeményezi a soron következő jelentkező átvételét. A várólistás foglalás addig nem fogyaszt helyet.}
+
+\smallskip
+{\small Jelölések: \href{https://www.omg.org/spec/UML/2.5.1/PDF}{OMG UML 2.5.1}, 9., 11., 12., 14., 17. és 18. fejezet. Az ábrák a példához készített egyszerűsített UML-nézetek.}
+
+\clearpage
+\section{Kapcsolatok és multiplicitások rajzpróbája}
+\subsection{Interfészmegvalósítás és függőség}
+\begin{center}
+\begin{tikzpicture}
+\node[box] (a) at (0,0) {\textbf{Foglalási szolgáltatás}\\+ visszaigazol()};
+\node[box] (b) at (8,0) {«interface»\\\textbf{IÉrtesítő}\\+ küld(üzenet)};
+\node[box] (c) at (5,-2.5) {\textbf{Levelező}\\+ küld(üzenet)};
+\node[box] (d) at (11,-2.5) {\textbf{SMS-küldő}\\+ küld(üzenet)};
+\draw[dashed,-{Straight Barb}] (a)--node[lab,above]{«use»}(b);
+\draw[dashed,-{Triangle[open,length=3mm]}] (c)--(b);
+\draw[dashed,-{Triangle[open,length=3mm]}] (d)--(b);
+\end{tikzpicture}
+\end{center}
+A szolgáltatás az interfész szerződését használja. A használati függőség szaggatott vonala nyitott nyílheggyel a felhasznált elemre mutat. A két konkrét küldő az interfészt valósítja meg. Ezt szaggatott vonal és üres háromszög jelöli. Az általánosítás háromszöge hasonló, de a vonala folytonos.
+
+\subsection{Hogyan olvassuk a kapcsolat végét?}
+Tegyünk fel négy külön szabályt. A jobb oldali vég melletti szám megadja, hogy egyetlen bal oldali példányhoz hány jobb oldali példány tartozhat. A másik vég önálló korlát.
+\begin{center}
+\begin{tikzpicture}
+\foreach \y/\a/\b/\l/\r in {0/Túra/Vezető/0..*/0..1,-1.15/Foglalás/Túrázó/0..*/1,-2.3/Túra/Foglalás/1/0..*,-3.45/Közzétett útiterv/Szakasz/1/1..*}{
+\node[box,minimum width=4cm] (a) at (0,\y) {\a};
+\node[box,minimum width=4cm] (b) at (9,\y) {\b};
+\draw (a)--node[pos=.1,above]{\l}node[pos=.9,above]{\r}(b);}
+\end{tikzpicture}
+\end{center}
+Egy túra vezetője opcionális. Egy foglalásnak pontosan egy gazdája van. Egy túrán kezdetben nulla foglalás is lehet. A példában közzétett útitervhez legalább egy szakasz kell, és minden szakaszpéldány egyetlen terv része.
+
+\proba{Miért hibás a közzétett útitervre a 0..* alsó korlát?}{Megengedné az üres tervet is. Ha a tervezet még lehet üres, használhatunk külön megszorítást, amely a közzététel állapotához köti a legalább egy szakaszt.}
+
+\clearpage
+\section{Összetett állapot és párhuzamos régiók}
+Az összetett állapot további állapotokat tartalmaz. Egyetlen régióval hierarchiát, több ortogonális régióval egyidejűleg fennálló részállapotokat modellezhetünk. A következő változatban a függő foglalás elbírálása előtt két külön ellenőrzést végzünk.
+
+\begin{center}
+\begin{tikzpicture}
+\draw[rounded corners] (0,0) rectangle (14,-6);
+\node at (7,-.45) {\textbf{Függő foglalás ellenőrzése}};
+\draw (0,-.9)--(14,-.9);
+\draw[dashed] (0,-3.45)--(14,-3.45);
+\foreach \y/\name/\a/\b/\event in {-2.25/Adatok/Hiányos/Ellenőrzött/adatok rendben,-4.8/Hozzájárulás/Válaszra vár/Elfogadva/nyilatkozik}{
+\node[lab,anchor=west] at (.25,\y+.85) {\name};
+\fill (.75,\y) circle (.10);
+\node[box,rounded corners] (a) at (3.15,\y) {\a};
+\node[box,rounded corners] (b) at (9.5,\y) {\b};
+\draw[->] (.75,\y)--(a);
+\draw[->] (a)--node[lab,above]{\event}(b);
+\draw (13.1,\y) circle (.18);
+\fill (13.1,\y) circle (.11);
+\draw[->] (b.east)--(12.92,\y);}
+\node[box,rounded corners] (ok) at (7,-8) {Döntésre kész};
+\draw[->] (7,-6)--node[lab,right]{/ döntés előkészítése}(ok);
+\end{tikzpicture}
+\end{center}
+A szaggatott elválasztó két régiót határol. Mindegyiknek saját kezdőpontja és végállapota van. Amikor a külső állapotba alapértelmezett módon belépünk, mindkét régió elindul. Az ábra az egyszerűség kedvéért a sikeres utakat mutatja. Az ellenőrzött és az elfogadott állapotból a befejezés automatikus.
+
+\kiemel{Kézi futtatás.} Először a hozzájárulás érkezik meg. Az alsó régió elérheti a végét, miközben a felső még adatokra vár. A teljes ellenőrzés ekkor még nem kész. Ha az adatok rendben vannak, a felső régió is befejeződik. A példában nincs egyéb futó tevékenység, így a külső állapot befejezési átmenete végrehajtható.
+
+\kiemel{Kapcsolat az alapmodellel.} A döntésre kész állapot még nem jelent helyfoglalást. A kapacitást a jóváhagyáskor kell ellenőrizni. A lépések felcserélhetősége miatt nem kell külön állapotot rajzolni az összes lehetséges sorrendhez.
+
+\proba{Kötelező-e két végrehajtási szál?}{Nem. A régiók logikai egyidejűséget jelentenek. Az eseményeket akár egyetlen eseménykezelő is feldolgozhatja.}
+
+\clearpage
+\section{Ismétlés, opcionális és párhuzamos üzenetek}
+A keret bal felső sarkában áll a kombinált fragmentum művelete. A következő kiegészítő forgatókönyvben a szervező ellenőrzi a névsort, majd sikeres zárás után értesítéseket kezdeményez.
+\begin{center}
+\begin{tikzpicture}
+\foreach \x/\name in {0/Szervező,4/Foglaláskezelő,8/Naptár,12/Levelező}{
+\node[box] at (\x,0) {\name};
+\draw[dashed] (\x,-.4)--(\x,-10.9);}
+\foreach \y/\op/\len in {-1/loop/2.5,-4/opt/2.2,-6.7/par/3.9}{
+\draw (-.6,\y) rectangle (12.6,\y-\len);
+\draw (-.6,\y-.6)--(.5,\y-.6)--(.8,\y-.3)--(.8,\y);
+\node[lab] at (.05,\y-.3) {\textbf{\op}};}
+\node[lab,anchor=west] at (1,-1.35) {[van még ellenőrizendő foglalás]};
+\draw[-{Triangle}] (0,-2.25)--node[lab,above]{ellenőriz(azonosító)}(4,-2.25);
+\draw[dashed,->] (4,-3.15)--node[lab,above]{eredmény}(0,-3.15);
+\node[lab,anchor=west] at (1,-4.4) {[a szervező másolatot kér]};
+\draw[-{Straight Barb}] (0,-5.7)--node[lab,above]{névsorMásolatotKér()}(12,-5.7);
+\draw[-{Straight Barb}] (4,-8.1)--node[lab,above]{naptártFrissít()}(8,-8.1);
+\draw[dashed] (-.6,-8.65)--(12.6,-8.65);
+\draw[-{Straight Barb}] (4,-9.9)--node[lab,above]{értesítéstKüld()}(12,-9.9);
+\end{tikzpicture}
+\end{center}
+\begin{description}
+\item[loop] Az ismétlés feltétele minden újabb kör előtt számít. Üres névsornál a törzs egyszer sem fut. Egy kör egy újabb foglalást dolgoz fel.
+\item[opt] Igaz őrfeltételnél a részlet egyszer lefut, egyébként kimarad. Két különböző viselkedést a korábbi \texttt{alt} kerettel adhatunk meg.
+\item[par] Mindkét rész végrehajtható. A két ág eseményei összefésülhetők, de az egyes ágakon belüli előírt sorrend megmarad. A szaggatott vonal az ágakat választja el.
+\end{description}
+\proba{Mikor hibás a par használata?}{Ha a levélben már az új naptárbejegyzés azonosítóját kell elküldeni, a küldés függ a frissítés eredményétől. Ezt a sorrendet a független ágak nem biztosítják.}
+
+\clearpage
+\section{Aktorok általánosítása}
+A túrázó helyet foglalhat. A törzsutas olyan túrázó, aki a foglaláson felül kedvezményt is igényelhet. A szerepek között általánosítás van, mert a speciális szerep az általános szerep kapcsolataiban is részt vehet.
+\begin{center}
+\begin{tikzpicture}
+\draw (3,1.5) rectangle (11,-5.7);
+\node at (7,1) {\textbf{Túrafoglalási rendszer}};
+\foreach \y/\role in {0/Túrázó,-4/Törzsutas}{
+\begin{scope}[shift={(0,\y)}]
+\draw (0,.5) circle (.2) (0,.3)--(0,-.4) (-.45,.1)--(.45,.1)
+(-.35,-.85)--(0,-.4)--(.35,-.85);
+\node at (0,-1.2) {\role};
+\end{scope}}
+\draw[-{Triangle[open,length=3mm]}] (0,-3.3)--(0,-1.55);
+\node[ellipse,draw,fill=ink!4] (h) at (7,0) {Helyfoglalás};
+\node[ellipse,draw,fill=ink!4] (k) at (7,-4) {Kedvezmény igénylése};
+\draw (.45,.1)--(h) (.45,-3.9)--(k);
+\end{tikzpicture}
+\end{center}
+A nyíl a Törzsutas szerepből az általánosabb Túrázó felé mutat. A törzsutas számára a helyfoglalás is elérhető, ezért a vonalat nem kell újra berajzolni. A fordított irány tévesen azt állítaná, hogy minden túrázó rendelkezik a törzsutas lehetőségeivel.
+
+\kiemel{Három külön kérdés.} Ha azt kérdezik, ki járhat el egy másik szerepben is, az aktorok általánosítását vizsgáljuk. Ha egy művelet részeként kötelezően lefut egy másik eset, az \texttt{include} kapcsolat lehet hasznos. Ha egy önálló esetet kiegészítünk egy beszúrási ponton, az \texttt{extend} a megfelelő jelölés.
+
+\proba{Egy szervező is lehet túrázó. Ebből következik az általánosítás?}{Nem. Ugyanaz a személy több külön szerepet is betölthet. Általánosítás akkor indokolt, ha minden speciális szereplő az általános szerepben is eljárhat.}
+\clearpage
+\section{Szóbeli mintafelelet}
+Az objektumelvű modellezésben a rendszert állapottal, azonossággal és viselkedéssel rendelkező objektumok együttműködéseként írom le. A modellből mindig a kérdésnek megfelelő részletet emelem ki. Egy túrán az utolsó helyre két jelentkező érkezik. Ezen a példán mutatom be, mit ad hozzá a négy statikus és a négy viselkedési diagram.
+
+Az osztálydiagramon Túrázó, Túra és Foglalás osztályt veszek fel. Minden foglaláshoz pontosan egy túrázó és egy túra tartozik, egy túrához viszont tetszőleges számú foglalás kapcsolódhat. Ezért a Túra végéhez egyet, a Foglalás végéhez nulla vagy több jelet írok. A kapacitás további megszorítás, mert csak az aktív foglalásokat számolom. A kapcsolatoknál az üres rombusz megosztott aggregációt, a kitöltött kompozíciót jelöl. Az útiterv és a hozzá tartozó saját sorok kompozíciót alkothatnak, ha egy sor egyszerre csak egy terv része, és a terv törlésével a benne maradó sorokat is töröljük.
+
+Az objektumdiagramon egy konkrét pillanatot mutatok. Anna helye visszaigazolt, Béla jelentkezése függő, a túra kétfős. Ha minden foglalást feltüntettem, egy hely maradt. Ez az ábra az osztálydiagram korlátait is ellenőrzi.
+
+A csomagdiagram a kód vagy a modell névtereit és függőségeit mutatja. A felület az alkalmazási szolgáltatásoktól függ. A komponensdiagramon már a cserélhető egységek szerződéseit keresem. A foglalási komponens foglalási felületet nyújt, és értesítési szolgáltatást igényel. A levelező az utóbbit valósítja meg.
+
+Egy konkrét foglalás életútját állapotgéppel írom le. Függő állapotból a jóváhagyás eseményére, szabad hely esetén a foglalás visszaigazolt lesz. Az átmenet hatása a hely lekötése. Ha a túra megtelt, az elutasított állapot következik. A foglalási döntésnek atominak kell lennie, különben két kérés ugyanazt a helyet is megkaphatja.
+
+A szekvenciadiagramon a kliens a szolgáltatást hívja, az megpróbálja lefoglalni a helyet. A siker és az elutasítás két alternatív ág. Siker esetén a szolgáltatás értesítést kezdeményez. Ugyanezt kommunikációs diagramon a kapcsolatokat követő, számozott üzenetekkel mutatom be. Az első a külső kérés, az 1.1 a helyfoglalási kísérlet, az 1.2 csak siker esetén az értesítés.
+
+Végül a használatieset-diagram a túrázó célját és a rendszer határát mutatja. A helyfoglalás része a kapacitásellenőrzés, ezért az include nyila az ellenőrzésre mutat. A biztosításkötés opcionálisan bővíti a helyfoglalást, így az extend nyila a helyfoglalásra mutat. A nézetek akkor konzisztensek, ha ugyanazt a szabályt követik. Az utolsó helyet csak egy jelentkező kapja meg, és csak hozzá tartozhat sikeres visszaigazolás.
+\clearpage
+\section{Húsz gyakorlókérdés mintaválasszal}
+\kiemel{1. Mi a modell és a diagram kapcsolata?}\par\nopagebreak
+A diagram a modell kiválasztott részét jeleníti meg. Különböző rajzok ugyanazt az osztályt is tartalmazhatják.\par\medskip
+
+\kiemel{2. Mit jelent az aláhúzott név az objektumdiagramon?}\par\nopagebreak
+Konkrét példányspecifikációt jelöl. Egy osztály tagjának aláhúzása ezzel szemben osztályszintű tagot jelöl.\par\medskip
+
+\kiemel{3. Honnan olvasod a multiplicitást?}\par\nopagebreak
+Az egyik példányhoz a szemközti vég mellé írt darabszámú objektum kapcsolódhat.\par\medskip
+
+\kiemel{4. Mit jelent a jelöletlen navigálhatóság?}\par\nopagebreak
+Külön konvenció hiányában nincs meghatározva. A kétirányú bejárhatóságot nem lehet biztosan kikövetkeztetni.\par\medskip
+
+\kiemel{5. Mi különbözteti meg a kompozíciót az aggregációtól?}\par\nopagebreak
+A kompozit rész egyszerre legfeljebb egy egészhez tartozik. Az egész törlése a még benne lévő objektumrészeket is törli.\par\medskip
+
+\kiemel{6. Mit jelöl a szaggatott vonal üres háromszöggel?}\par\nopagebreak
+Megvalósítást. A háromszög a megvalósított szerződésre, például az interfészre mutat.\par\medskip
+
+\kiemel{7. Mikor rajzolnál használati függőséget?}\par\nopagebreak
+Ha egy elem egy másik szolgáltatására támaszkodik, például paraméterként kap egy értesítőt.\par\medskip
+
+\kiemel{8. Mi a csomag és a komponens különbsége?}\par\nopagebreak
+A csomag névtérbe rendez. A komponens szerződéseken keresztül kapcsolódó, cserélhető megvalósítási egység.\par\medskip
+
+\kiemel{9. Mi a különbség az import és az access között?}\par\nopagebreak
+Az import nyilvános, az access privát névimport. Az utóbbival átvett nevek nem exportálódnak tovább.\par\medskip
+
+\kiemel{10. Mit jelent a kör és a félkör?}\par\nopagebreak
+A kör nyújtott, a félkör igényelt interfészt jelöl. Az összekötés az együttműködés lehetőségét mutatja.\par\medskip
+
+\clearpage
+\subsection*{Gyakorlókérdések 11--20}
+\kiemel{11. Mi áll az átmenet perjele után?}\par\nopagebreak
+Az átmenet hatása. Lemondáskor például a korábban lefoglalt hely felszabadítása.\par\medskip
+
+\kiemel{12. Mikor fejeződik be egy több régiós állapot?}\par\nopagebreak
+Ha minden régió befejeződött és az állapot saját tevékenysége is véget ért. Külső átmenet korábban is elhagyhatja.\par\medskip
+
+\kiemel{13. Az őrfeltétel hamissága megszünteti az állapotot?}\par\nopagebreak
+Nem, csak az adott átmenetet tiltja. Másik engedélyezett átmenet még végrehajtható.\par\medskip
+
+\kiemel{14. Mi különbözteti meg az opt és az alt keretet?}\par\nopagebreak
+Az opt egy feltételes részt tartalmaz. Az alt több alternatív viselkedés közül enged választani.\par\medskip
+
+\kiemel{15. Mikor kell loop keret?}\par\nopagebreak
+Ha ugyanazt az üzenetsorozatot ismételjük, például a névsor minden elemének ellenőrzésekor.\par\medskip
+
+\kiemel{16. A par keretben tetszőleges az összes esemény sorrendje?}\par\nopagebreak
+Az ágak egymásba fonódhatnak, de az egyes ágakon belüli előírt sorrend megmarad.\par\medskip
+
+\kiemel{17. Mit jelent az 1.2 sorszám?}\par\nopagebreak
+Az 1-es hívás feldolgozásához tartozó második beágyazott üzenetet jelöli.\par\medskip
+
+\kiemel{18. Melyik végre mutat az extend nyila?}\par\nopagebreak
+A kiterjesztett, önmagában is értelmes alap használati esetre.\par\medskip
+
+\kiemel{19. Lehet aktor egy másik alkalmazás?}\par\nopagebreak
+Igen, ha a vizsgált rendszer határán kívül van és szereplőként kommunikál vele.\par\medskip
+
+\kiemel{20. Miért nem elég egy helyes osztálydiagram a túlfoglalás kizárásához?}\par\nopagebreak
+A párhuzamos műveletek sorrendjét és az atomi végrehajtást a szerkezet önmagában nem garantálja.\par\medskip
+
+\clearpage
+\section{Egyoldalas összefoglaló}
+\subsection*{UML-jelmagyarázat}
+\begin{center}
+\begin{tikzpicture}
+\foreach \y/\name in {0/Asszociáció,-.85/Általánosítás,-1.7/Interfészmegvalósítás,-2.55/Használati függőség,-3.4/Megosztott aggregáció,-4.25/Kompozíció}{
+\node[anchor=west] at (0,\y) {\name};}
+\draw (5,0)--(8,0) node[right]{kapcsolat};
+\draw[-{Triangle[open]}] (5,-.85)--(8,-.85) node[right]{általánosabb típus};
+\draw[dashed,-{Triangle[open]}] (5,-1.7)--(8,-1.7) node[right]{megvalósított interfész};
+\draw[dashed,-{Straight Barb}] (5,-2.55)--(8,-2.55) node[right]{felhasznált elem};
+\draw[{Diamond[open]}-] (5,-3.4)--(8,-3.4) node[right]{rombusz az egész felől};
+\draw[{Diamond}-] (5,-4.25)--(8,-4.25) node[right]{egyidejű kizárólagosság};
+\end{tikzpicture}
+\end{center}
+\kiemel{Multiplicitás.} $0..1$ opcionális, $1$ pontosan egy, $0..*$ tetszőleges számú, $1..*$ legalább egy. Az intervallumot mindig a kapcsolat másik végéről olvasd.
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Nézet & Mit rajzolj és mit ellenőrizz?\\\midrule
+Osztály & Típusok, attribútumok, műveletek, kapcsolatok. Láthatóság: $+$ publikus, $-$ privát, \# védett, \textasciitilde{} csomagszintű.\\
+Objektum & Aláhúzott név és típus, értékek, példánykapcsolatok.\\
+Csomag & Füles téglalap, szaggatott nyíl a használt csomagra.\\
+Komponens & Nyújtott interfész körrel, igényelt félkörrel, port a határon.\\
+Állapotgép & Tömör kezdőpont, körülkerített végpont. Esemény [őrfeltétel] / hatás. Régiók között szaggatott vonal.\\
+Szekvencia & Életvonal, aktivitás, hívás és válasz. Alternatíva: alt, feltételes rész: opt, ismétlés: loop, párhuzamosság: par.\\
+Kommunikáció & Kapcsolatok, üzenetirány és számozás, például 1, 1.1, 1.2.\\
+Használati eset & Aktor kívül, cél belül. Include a bevont esetre, extend az alapra, általánosítás az általánosabb szerepre mutat.\\\bottomrule
+\end{tabularx}
+\proba{Utolsó ellenőrzés a táblánál}{Azonosak a szereplők és az állapotnevek? Az objektumpélda megfelel a multiplicitásoknak? Mindegyik üzenetnek van fogadója, és a sikeres ág összhangban van az állapotgéppel?}
+\clearpage
+\section{TopRoutes: jelentkezés ismétlődő edzésre}
+\kiemel{Kapcsolódás a szakdolgozatomhoz.} A szervezeti felületen a munkatárs ismétlődő edzést hirdethet meg. A mászói felületen egy konkrét alkalomra jelentkezem. Ha elmegyek a keddi edzésre, ebből még nem következik, hogy a következő kedden is foglaltam helyet. A következő ábrák a normál naptári eseményekre vonatkoznak. A versenyfordulók jelentkezését a rendszer külön szolgáltatásnak adja át.
+
+\subsection{Osztálydiagram és adatbázishatár}
+\begin{center}
+\begin{tikzpicture}
+\node[box] (e) at (0,0) {\textbf{CalendarEvent}\\\rule{4.2cm}{.4pt}\\Id : Guid\\StartAt : DateTime\\MaxParticipants : int};
+\node[box] (r) at (8,0) {\textbf{CalendarEventRegistration}\\\rule{5.5cm}{.4pt}\\Id : Guid\\CalendarEventId : Guid\\UserId : Guid\\OccurrenceStartAt : DateTime};
+\draw (e)--node[pos=.1,above]{1}node[pos=.88,above]{0..*}(r);
+\node[box] (u) at (8,-3.45) {\textbf{UserAccount}\\Id : Guid};
+\draw[accent,dashed] (-2.5,-2.05)--(11.5,-2.05);
+\draw[dashed,-{Straight Barb}] (r.south)--node[lab,right,pos=.72]{azonosító alapján}(u.north);
+\node[anchor=west] at (-2.5,-1.7) {Szervezeti adatbázis};
+\node[anchor=west] at (-2.5,-2.4) {Felhasználói adatbázis};
+\end{tikzpicture}
+\end{center}
+Egy jelentkezés pontosan egy naptári eseményre mutat. A felhasználó egy másik adatbázisban található. A szaggatott nyíl itt a modellbeli azonosítóhivatkozást szemlélteti. A jelentkezésben a felhasználó azonosítóját tárolom. A két adatbázis között az ábra nem jelent idegenkulcs-megszorítást.
+
+\subsection{Objektumpélda két keddre}
+A táblázatban rövid nevekkel helyettesítem a GUID-okat. Az E esemény létszámkorlátja alkalmanként két fő. Minden időpont azonos időzónában értendő.
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Jelentkezés & Esemény & Mászó & Alkalom kezdete\\\midrule
+R1 & E & Anna & 2027. január 5., 18:00\\
+R2 & E & Béla & 2027. január 5., 18:00\\
+R3 & E & Anna & 2027. január 12., 18:00\\\bottomrule
+\end{tabular}
+\end{center}
+Az első alkalom betelt, a másodikon még van egy hely. Anna két sora érvényes, mert külön alkalmakra szólnak. A jelentkezés elsődleges kulcsa az \texttt{Id}. Emellett a \texttt{CalendarEventId}, a \texttt{UserId} és az \texttt{OccurrenceStartAt} hármasán egyedi index van.
+
+\proba{Mi lenne hibás a pusztán eseményenkénti számlálásban?}{Három jelentkezést látnék egy kétfős eseménynél, és tévesen lezárhatnám a második alkalmat is. A létszámot az esemény és a konkrét kezdési idő együtt határozza meg.}
+
+\clearpage
+\subsection{Szekvenciadiagram a mászói felületből kiindulva}
+A naptári kliens POST kérése a \texttt{CalendarController.Register} végpontra érkezik. A vezérlő az azonosított felhasználótól származó azonosítót adja át a szolgáltatásnak. A rajz egy létszámkorlátos edzést mutat, ahol az alkalom, a határidő és az életkor vizsgálata már sikerült.
+
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize\sffamily]
+\foreach \x/\name in {0/React,4/CalendarController,8.5/UserCalendarService,13/Adatbázis}{
+\node[box] at (\x,0) {\name};
+\draw[dashed] (\x,-.4)--(\x,-9.6);}
+\draw[-{Triangle}] (0,-1.1)--node[lab,above]{POST events/register}(4,-1.1);
+\draw[-{Triangle}] (4,-2)--node[lab,above]{RegisterAsync}(8.5,-2);
+\draw[-{Triangle}] (8.5,-2.9)--node[lab,above]{AnyAsync: már jelentkezett?}(13,-2.9);
+\draw[dashed,->] (13,-3.65)--node[lab,above]{nem}(8.5,-3.65);
+\draw[-{Triangle}] (8.5,-4.5)--node[lab,above]{CountAsync: adott alkalom}(13,-4.5);
+\draw[dashed,->] (13,-5.2)--node[lab,above]{létszám}(8.5,-5.2);
+\draw (-.45,-5.6) rectangle (13.55,-9.4);
+\node[lab] at (.55,-5.96) {\textbf{alt}};
+\node[lab] at (2.6,-5.96) {[betelt]};
+\draw[dashed,->] (8.5,-6.65)--node[lab,above]{EventFull}(4,-6.65);
+\draw[dashed,->] (4,-6.65)--node[lab,above]{409 event\_full}(0,-6.65);
+\draw[dashed] (-.45,-7.12)--(13.55,-7.12);
+\node[lab] at (2.6,-7.5) {[van hely, mentés sikeres]};
+\draw[-{Triangle}] (8.5,-7.95)--node[lab,above]{SaveChangesAsync}(13,-7.95);
+\draw[dashed,->] (13,-8.52)--(8.5,-8.52);
+\draw[dashed,->] (8.5,-9.05)--node[lab,above]{Success}(4,-9.05);
+\draw[dashed,->] (4,-9.05)--node[lab,above]{200 OK}(0,-9.05);
+\end{tikzpicture}
+\end{center}
+\kiemel{Mi történik ismételt kérésnél?} Ha Anna újra január 5-re jelentkezik, a duplikációvizsgálat előbb fut le, így a válasz \texttt{409 already\_registered}. Egy új jelentkező ugyanarra a betelt alkalomra \texttt{409 event\_full} választ kap.
+
+\kiemel{Állapotgép a tényleges kódban.} Egy mászó és egy alkalom viszonya két állapottal szemléltethető. A sikeres jelentkezés létrehoz egy sort, a sikeres visszavonás törli. A korábbi túrás példa négyértékű állapottípusa és a várólista nem része ennek az entitásnak.
+
+\proba{Az egyedi index önmagában kizárja a túljelentkezést?}{Csak az azonos mászó ismételt jelentkezését zárja ki ugyanarra az alkalomra. Két külön mászó esetén a számlálás és a mentés külön lépés. Az utolsó helyre érkező párhuzamos kéréseket külön integrációs teszttel vizsgálnám.}
+\vfill
+{\footnotesize\raggedright \textit{Egységes falmászótermi webalkalmazás}, a PDF 36--37. oldala, F-08 és F-19. TopRoutes \texttt{8fab3854}:\\
+\texttt{CalendarEventRegistrationConfiguration.cs}, \texttt{UserCalendarService.cs}, \texttt{CalendarController.cs}, \texttt{calendarApi.ts}.\par}
 \end{document}
 

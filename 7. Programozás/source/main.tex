@@ -1,45 +1,48 @@
-\documentclass[a4paper]{article}
+\documentclass[a4paper,11pt]{article}
 \usepackage[T1]{fontenc}
-\usepackage[magyar]{babel}
-\usepackage{url}
-\setlength{\emergencystretch}{3em}
-
-\usepackage{listings}
 \usepackage[utf8]{inputenc}
-\usepackage{graphicx}
-\usepackage{float}
-\usepackage[a4paper, margin=0.7in]{geometry}
-\usepackage{amsthm}
-\usepackage{amssymb}
-\usepackage{amsmath}
-\usepackage{fancyhdr}
+\usepackage[magyar]{babel}
+\usepackage{lmodern,microtype,amsmath,amssymb}
+\usepackage[margin=23mm,headheight=16pt]{geometry}
+\usepackage{fancyhdr,graphicx,float,booktabs,tabularx,enumitem,listings}
 \usepackage{pdfpages}
-\usepackage{setspace}
-
-\onehalfspacing
-
-\newenvironment{tetel}[1]{\paragraph{#1 \\}}{}
-\renewcommand{\figurename}{ábra}
-\makeatletter
-\renewcommand\paragraph{%
-	\@startsection{paragraph}{4}{0mm}%
-	{-\baselineskip}%
-	{.5\baselineskip}%
-	{\normalfont\normalsize\bfseries}}
-\makeatother
-
-\setlength{\headheight}{16pt}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,babel}
+\usepackage{tcolorbox}
+\definecolor{ink}{HTML}{153553}
+\definecolor{accent}{HTML}{006964}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=accent]{hyperref}
+\hypersetup{pdftitle={7. Programozás}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\renewcommand{\arraystretch}{1.25}
+\linespread{1.055}\selectfont
+\raggedbottom
 \pagestyle{fancy}
-\lhead{\it{PTI BSc Záróvizsga tételek}}
-\rhead{7. Programozás}
-
-\title{\textbf{{\Large ELTE IK - Programtervező Informatikus BSc} \vspace{0.2cm} \\ {\huge Záróvizsga tételek}} \vspace{0.3cm} \\ 7. Programozás}
-\author{}
-\date{}
-
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{accent} ELTE IK \quad PTI BSc}
+\fancyhead[R]{\small\sffamily 7. Programozás}
+\fancyfoot[R]{\sffamily\thepage}
+\fancyfoot[L]{\small\sffamily\color{ink} Záróvizsga \quad 2026/2027. I. félév}
+\newcommand{\kiemel}[1]{\textbf{\color{accent}#1}}
+\newcommand{\proba}[2]{\begin{tcolorbox}[colback=accent!5,colframe=accent,boxrule=.5pt,arc=1mm]
+\kiemel{#1}\par #2\end{tcolorbox}}
+\newcommand{\abra}[2]{\begin{center}\includegraphics[width=#1\linewidth]{img/#2}\end{center}}
+\lstset{language=[Sharp]C,basicstyle=\small\ttfamily,keywordstyle=\color{accent}\bfseries,
+backgroundcolor=\color{ink!5},columns=fullflexible,keepspaces=true,
+showstringspaces=false,breaklines=true,frame=single,rulecolor=\color{ink!15},framesep=5pt,xleftmargin=6pt,xrightmargin=6pt}
+\tikzset{every picture/.style={font=\small\sffamily,>=Stealth,draw=ink},
+box/.style={draw=ink,fill=ink!4,minimum height=8mm,inner sep=5pt,align=center},
+lab/.style={font=\footnotesize\sffamily,align=center,fill=white,inner sep=2pt}}
 \begin{document}
-\maketitle
-
+\thispagestyle{empty}
+{\sffamily\bfseries\color{accent} ELTE IK \quad PROGRAMTERVEZŐ INFORMATIKUS BSc \hfill 2026/2027. I.}
+\par\medskip
+{\sffamily\bfseries\LARGE\color{ink} 7. Programozás}\par
+{\color{accent}\rule{\linewidth}{1pt}}
+A felsoroló egységes hozzáférést ad a bejárandó elemekhez. Az algoritmust az dönti el, milyen eredményt kérünk, és mit garantál az előfeltétel. A feleletben egy konkrét feladatot vezess vissza egy sémára, majd indokold a helyességét és válassz teszteseteket.
 \subsection*{Témakörök}
 \begin{itemize}
 \item A felsoroló fogalma. Nevezetes gyűjtemények (intervallum, tömb, sorozat, szekvenciális inputfájl) felsorolói.
@@ -47,562 +50,485 @@
 \item A visszavezetés módszere.
 \item Programozási tételekkel készült programok tesztelése.
 \end{itemize}
-\smallskip
-{\small A jegyzet alapja a TMD44-féle kidolgozás (a778c36), a 2026/2027-es tételsorhoz igazítva.\\
-\url{https://github.com/TMD44/elte-ik-pti-bsc-zarovizsga}\\
-Copyright (c) 2021 TMD44. MIT-licenc, lásd a LICENSE-TMD44.txt fájlt.}
-\clearpage
-\renewcommand{\contentsname}{Tartalom}
-\setcounter{tocdepth}{2}
+
+\begingroup\small
+\renewcommand{\contentsname}{Feleletvázlat}
+\setcounter{tocdepth}{1}
 \tableofcontents
+\endgroup
+\vfill
+{\footnotesize Alapforrás: \href{https://github.com/TMD44/elte-ik-pti-bsc-zarovizsga/tree/a778c36}{TMD44 és közreműködői, ELTE IK záróvizsga-kidolgozások (a778c36)}.
+Copyright (c) 2021 TMD44. MIT-licenc: LICENSE-TMD44.txt. Átdolgozva a 2018-as tanterv 260515 jelű tételsorához. Az algoritmusábrák forrása a mellékelt \texttt{progtetel\_felsorolo.pdf} első két oldala.}
 \clearpage
 
-\section{Egyszerű programozási feladat megoldásának lépései}
-\subsection{Bevezetés}
-Egy programozási feladat megoldása a kódoláson túl jó néhány tevékenységet tartalmaz.
-Az első teendő a feladat pontos meghatározása, a specifikáció. Ez a feladat szöveges és formalizált, matematikai leírásán (a specifikáció ún. szűkebb értelmezésén) túl tartalmazza a megoldással szemben támasztott követelményeket, környezeti igényeket is (ami a specifikáció ún. tágabb értelmezése).
-
-A specifikáció alapján meg lehet tervezni a programot, elkészülhet a megoldás algoritmusa és az algoritmus által használt adatok leírása. Az algoritmus és az adatszerkezet finomítása egymással párhuzamosan halad, egészen addig a szintig, amelyet a programozó ismeretei alapján már könnyen, hibamentesen képes kódolni. Gyakran előfordul, hogy a tervezés során derül fény a specifikáció hiányosságaira, így itt visszalépésekre számíthatunk.
-
-Az algoritmusírás után következhet a kódolás. Ha a feladat kitűzője nem rögzítette, akkor ez előtt választhatunk a megoldáshoz programozási nyelvet. A kódolás eredménye a programozási nyelven leírt program.
-
-A program első változatban általában sohasem hibátlan, a helyességéről csak akkor beszélhetünk, ha meggyőződtünk róla. A helyesség vizsgálatának egyik lehetséges módszere a tesztelés. Ennek során próbaadatokkal próbáljuk ki a programot, s az ezekre adott eredményből következtetünk a helyességre. (Ne legyenek illúzióink afelől, hogy teszteléssel eldönthető egy program helyessége. Hisz hogy valójában helyes-e a program – sajnos – nem következik abból, hogy nem találtunk hibát.)
-
-Ha a tesztelés során hibajelenséggel találkozunk, akkor következhet a hibakeresés, a hibajelenséget okozó utasítás megtalálása, majd pedig a hibajavítás. A hiba kijavítása több fázisba is visszanyúlhat. Elképzelhető, hogy kódolási hibát kell javítanunk, de az is lehet, hogy a hibát már a tervezésnél követtük el. Javítás után újra tesztelni kell, hiszen – legyünk őszinték magunkhoz!– nem kizárt, hogy hibásan javítunk, illetőleg – enyhe optimizmussal állítjuk:– a javítás újabb hibákat fed fel, ...
-
-E folyamat végeredménye a helyes program. Ezzel azonban még korántsem fejeződik be a programkészítés. Most következnek a minőségi követelmények. Egyrészt a hatékonyságot kell vizsgálnunk (végrehajtási idő, helyfoglalás), másrészt a kényelmes használhatóságot. Itt újra visszaléphetünk a kódolási, illetve a tervezési fázisba is. Ezzel elérkeztünk a jó programhoz.
-
-\subsection{Specifikáció}
-A programkészítés menetének első lépése a feladat meghatározása, precíz "újrafogalmazása". Milyen is legyen, mit várjunk el tőle? Nézzünk meg néhány – jónak tűnő – követelményt egyelőre címszavakban! (A továbbiakban a specifikáció szűkebb értelmezéséről lesz szó.) A specifikáció legyen:
-
-\begin{itemize}
-    \item helyes, egyértelmű, pontos, teljes
-    \item rövid, tömör, ami legegyszerűbben úgy érhető el, hogy ismert formalizmusokra építjük
-    \item szemléletes, érthető (amit időnként nehezít a formalizáltság)
-\end{itemize}
-
-A specifikáció első közelítésben lehetne a feladatok szövege. Ez azonban több problémát vethet fel:
-
-\begin{itemize}
-    \item mi alapján adjuk meg a megoldást
-    \item mit is kell pontosan megadni?
-\end{itemize}
-
-Például az a feladat, hogy adjuk meg N ember közül a legmagasabbat. A legmagasabb ember megadása mit jelent? Adjuk meg a sorszámát, vagy a nevét, vagy a személyi számát, vagy a magasságát, esetleg ezek közül mindegyiket?
-Tanulságként megállapíthatjuk, hogy a specifikációnak tartalmaznia kell a bemenő és a kimenő adatok leírását.
-
-\begin{verbatim}
-	Bemenet: 
-	    N : az emberek száma,
-	    A : a magasságukat tartalmazó sorozat.
-	
-	Kimenet:
-	    MAX : a legmagasabb ember sorszáma.
-	\end{verbatim}
-
-
-Tudjuk-e, hogy a bemenő, illetve a kimenő változók milyen értéket vehetnek fel? Például az emberek magasságát milyen mértékegységben kell megadni? Az eredményül kapott sorszám milyen érték lehet: 1-től sorszámozunk, vagy 0-tól? Megállapíthatjuk tehát, hogy a specifikációban a bemeneti és a kimeneti változók értékhalmazát is meg kell adnunk.
-
-\begin{verbatim}
-	Bemenet:
-	    N : az emberek száma, természetes szám;
-	    A : a magasságukat tartalmazó sorozat, egész számok, amelyek a magasságot
-	        centiméterben fejezik ki (a sorozatot 1-től N-ig indexeljük).
-	Kimenet: 
-	    MAX : a legmagasabb ember sorszáma, 1 és N közötti természetes szám.
-	\end{verbatim}
-
-Most már a bemenő és a kimenő változók értékhalmazát pontosan meghatároztuk, csupán az a probléma, hogy a feladatban használt fogalmakat és az eredmények kiszámítási szabályát nem definiáltuk. A specifikációnak tehát tartalmaznia kell a feladatban használt fogalmak definícióját, valamint az eredmény kiszámítási szabályát. Itt lehetne megadni a bemenő adatokra vonatkozó összefüggéseket is. A bemenő, illetve a kimenő adatokra kirótt feltételeket nevezzük előfeltételnek, illetve utófeltételnek. Az előfeltétel nagyon sokszor egy azonosan igaz állítás, azaz a bemenő adatok értékhalmazát semmilyen "külön” feltétellel nem szorítjuk meg.
-
-\begin{verbatim}
-	Bemenet: 
-     	N : az emberek száma, természetes szám,
-     	A : a magasságukat tartalmazó sorozat, egész számok, 
-        	amelyek a magasságot centiméterben tartalmazzák (a sorozatot 1-tol N-ig indexeljük).
-	Kimenet:	
-     	MAX : a legmagasabb ember sorszáma, 1 és N közötti természetes szám.
-	
-	Elofeltétel: 
-    	A[i]-k pozitívak.
-	
-	Utófeltétel: 	
-	    MAX olyan 1 és N közötti szám, amelyre A[MAX] nagyobb vagy egyenlo, 	
-	    mint a sorozat bármely eleme (az 1. és az N. között).
-	\end{verbatim}
-
-Újabb probléma merülhet fel bármelyik feladattal kapcsolatban: az eddigiek alapján a "várttól” lényegesen különböző – nyugodtan állíthatjuk: "banális” –, az elő- és utófeltételnek megfelelő megoldást is tudunk készíteni.
-
-Itt persze arról a hallgatólagos (tehát még meg nem fogalmazott, ki nem mondott) feltételezésről van szó, hogy a bemeneti változók értéke nem változik meg. Ez sajnos nem feltétlenül igaz. A probléma megoldására kétféle utat követhetünk (a későbbiekben mindkettőt alkalmazni fogjuk):
-
-\begin{itemize}
-    \item	az utófeltételbe automatikusan beleértjük, hogy "és a bemeneti változók értéke nem változik meg”, s külön kiemeljük, ha mégsem így van;
-    \item az elő- és az utófeltételt a program paramétereire fogalmazzuk meg, amelyeket formailag megkülönböztetünk a program változóitól, és emiatt nem a paraméterek fognak változni, hanem a programbeli változók (ebben az esetben természetesen az elő- és az utófeltételben meg kell fogalmazni a paraméterek és a megfelelő programbeli változók értékének azonosságát).
-\end{itemize}
-
-A második megoldásból az következik, hogy meg kell különböztetnünk egymástól a feladat és a program elő–, illetve utófeltételét! Ez hosszadalmasabbá – bár precízebbé – teszi a feladat megfogalmazását, emiatt ritkábban fogjuk alkalmazni.
-
-Előfordulhat, hogy a feladat megfogalmazása alapján nem lehet egyértelműen meghatározni az eredményt, ugyanis az utófeltételnek megfelelő több megoldás is létezik. Ez a jelenség a feladat ún. nemdeterminisztikussága. Ehhez a nemdeterminisztikus feladathoz tehát determinisztikus programot kell írnunk, aminek az utófeltétele már nem engedheti meg a nem egyértelműséget, a nemdeterminisztikusságot. E probléma miatt tehát mindenképpen meg kell különböztetnünk egymástól a feladat és a program elő–, illetve utófeltételét!
-
-\begin{verbatim}
-	Bemenet: 
-    	N : az emberek száma, természetes szám,
-    	A : a magasságukat tartalmazó sorozat, egész számok, 
-        	amelyek a magasságot centiméterben tartalmazzák (a sorozatot 1-tol N-ig indexeljük).
-	Kimenet:	
-    	MAX : a legmagasabb ember sorszáma, 1 és N közötti természetes szám.
-	
-	Elofeltétel: 
-	   A[i]-k pozitívak.
-	
-   	Utófeltétel: 	
-     	MAX olyan 1 és N közötti szám, amelyre A[MAX] nagyobb vagy egyenlo, 	
-	    mint a sorozat bármely eleme (az 1. és az N. között).
-	    
-	Program utófeltétel: 	
-	   	MAX olyan 1 és N közötti szám, amelyre A[MAX] nagyobb vagy egyenlo, 	
-	   	mint a sorozat bármely eleme (az 1. és az N. között) és elotte
-	   	nincs vele egyenlo.
-	\end{verbatim}
-
-Megállapíthatjuk ebből, hogy a program utófeltétele lehet szigorúbb, mint a feladaté, emellett az előfeltétele pedig lehet gyengébb.
-
-Visszatekintve a specifikáció eddig "bejárt pályájára” egy szemléletes modellje körvonalazódik a feladatmegoldásnak. Nevezetesen: nyugodtan mondhatjuk azt, hogy a feladatot megoldó program egy olyan automatát határoz meg, amelynek pillanatnyi állapota a feladat paraméterei (a program változói) által "kifeszített” halmaz egy eleme. (E halmaz annyi dimenziós, ahány paraméterváltozója van a programnak; minden dimenzió egyik változó értékhalmaza. Tehát egy konkrét időpillanatban e "gép” állapota: a változóinak abban a pillanatban érvényes értékeinek együttese.) Ezt a halmazt nevezzük a program állapotterének. Amikor megfogalmazzuk az előfeltételt, akkor tulajdonképpen kihasítjuk ebből az állapottérből azt a részt (azt az altért), amelyből indítva elvárhatjuk az automatánktól (amit a megoldó program vezérel), hogy a helyes eredményt előállítja egy végállapotában. A végállapotot jelöltük ki az utófeltétellel.
-
-Ezt a modellt elfogadva adódik még egy további megoldásra váró kérdés. Akkor ugyanis, amikor a programot írjuk, lépten-nyomon a részeredmények tárolására újabb és újabb változókat vezetünk be. Fölvetődik a kérdés: hogyan egyeztethető össze az imént elképzelt modellel? A válasz egyszerű: minden egyes újabb változó egy újabb dimenziót illeszt az eddig létrejött állapottérhez. Tehát a programozás folyamata – leegyszerűsítve a dolgot – nem áll másból, mint annak pontosításából, hogy hogyan is nézzen ki a megoldó automata állapottere (és persze: hogyan kell az egyik állapotból a másik állapotba jutnia). A feladatban szereplő paraméterek meghatározta "embrionális” állapotteret hívhatjuk paramétertérnek, ami csak altere a program valódi állapotterének. Ez is azt sugallja, hogy a feladat előfeltétele gyengébb (azaz az általa kijelölt állapothalmaz) lehet, mint a program előfeltétele.
-
-Foglaljuk most össze, hogy melyek a specifikáció részei! Ezek az eddigiek, valamint a programra vonatkozó további megkötések lesznek.
-
-\begin{enumerate}
-    \item A feladat specifikálása
-          \begin{itemize}
-              \item a feladat szövege,
-              \item a bemenő és a kimenő adatok elnevezése, értékhalmazának leírása,
-              \item a feladat szövegében használt fogalmak definíciói (a fogalmak fölhasználásával),
-              \item a bemenő adatokra felírt előfeltétel (a fogalmak fölhasználásával),
-              \item a kimenő adatokra felírt utófeltétel.
-          \end{itemize}
-    \item A program specifikálása
-          \begin{itemize}
-              \item a bemenő és a kimenő adatok elnevezése, értékhalmazának leírása,
-              \item (a feladat elő-, illetve utófeltételétől esetleg különböző) program elő- és utófeltétel,
-              \item a feladat megfogalmazásában használt fogalmak definíciói.
-          \end{itemize}
-\end{enumerate}
-
-\noindent Ezek az absztrakt specifikáció elemei. Az alábbiak másodlagos, mondhatjuk: technikai specifikáció részei:
-
-\begin{itemize}
-    \item a program környezetének leírása (számítógép, memória- és perifériaigény, programozási nyelv, szükséges fájlok stb.),
-    \item a programmal szembeni egyéb követelmények (minőség, hatékonyság, hordozhatóság stb.).
-\end{itemize}
-
-\noindent A technikai specifikáció nélküli leírást a program szűkebb specifikációjának nevezik.\\
-
-\noindent Progos specifikáció:\\\\
-$A=(N : \mathbb{N}, A: \mathbb{N}^{1..N})$\\
-$Ef=(\forall i \in {1..N} : A_{i}>0)$\\
-$Uf=(Ef \land \forall i \in {1..N} : A_{MAX}>=A_{i} \land \forall j \in {1..MAX-1} : A_{i}<A_{MAX})$
-
-\subsection{Tervezés}
-
-A tervezés során algoritmusleíró eszközöket használunk, amelynek célja a feladatok megoldásának leírása programozási nyelvtől független nyelven. A programozási nyelvek ugyanis szigorú szintaxisúak, a tervezés szempontjából lényegtelen sallangokat tartalmaznak. A programozási nyelven történő tervezés esetén nehézzé válhat a program átírása más nyelvre, más gépre.
-
-Többféle algoritmusleíró eszköz is létezik, mi tanulmányaink során a struktogramot alkalmaztuk.
-
-A struktogram a programgráfot élek nélkül ábrázolja. Így egyetlen egy alapelem marad, a téglalap. Ezzel az alapelemmel építhetjük fel a szokásos strukturált alapszerkezeteket (és csak azokat).
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.7\linewidth]{img/stuki_alapszerk1}
-    \caption{A struktogram összetett alapszerkezetei.}
-    \label{fig:stuki_alapszerk1}
-\end{figure}
-
-Szekvenciánál a téglalapok egymás alatti sorrendje dönti el a végrehajtás sorrendjét. Az elágazásfeltétel igaz értéke esetén az i betűvel jelölt bal oldali téglalap utasítását kell végrehajtani, hamis értéke esetén pedig az n betűvel jelölt jobb oldali téglalapét. Ha az elágazás valamelyik ága üres, akkor a neki megfelelő téglalap is üres marad. A ciklus elöltesztelős, azaz a benne levő utasítást mindaddig végre kell hajtani, amíg a feltétel igaz.
-
-Az utasítások helyén lehet egyetlen elemi utasítás, lehet a három algoritmikus szerkezet valamelyike, és lehet egy eljáráshívás. Ezt a leíróeszközt még többféle elemmel szokták bővíteni: az eljárásdefinícióval, a sokirányú elágazással, illetve a hátultesztelős ciklussal.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.7\linewidth]{img/stuki_alapszerk2}
-    \caption{A struktogram további összetett alapszerkezetei.}
-    \label{fig:stuki_alapszerk2}
-\end{figure}
-
-\noindent Sokirányú elágazásnál azt az ágat kell végrehajtani, amelynek igaz értékű a feltétele (közülük minden esetben pontosan egy teljesülhet).\\
-
-\noindent A lokális adatokat az eljárások téglalapjai mellett, az eljárásnév után sorolhatjuk fel.\\
-
-\noindent Nézzük meg ezzel az eszközzel leírva a következő példát!\\
-
-\noindent Feladat: N tanuló év végi átlagának ismeretében adjuk meg a jeles átlagú tanulók számát!
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.4\linewidth]{img/stuki_pelda}
-    \caption{A példafeladat megoldása struktogrammal.}
-    \label{fig:stuki_pelda}
-\end{figure}
-
-\subsection{Megvalósítás}
-
-A.k.a. kódolás.
-\subsection{Tesztelés}
-A tesztelés célja, hogy minél több hibát megtaláljunk a programban. Ahhoz, hogy az összes hibát fölfedezzük, kézenfekvőnek tűnik a programot kipróbálni az összes lehetséges bemenő adattal. Ez azonban sajnos nem lehetséges.
-
-\noindent Példaként tekintsük a következő - pszeudokóddal megadott - egyszerű programot:
-
-\begin{verbatim}
-		Program:
-		    Változó A,B:Egész
-		   	Be: A,B
-		    Ki: A/B
-		Program vége.
-		\end{verbatim}
-
-Mivel $2^{16}$ különböző értékű egész számot tudunk tárolni, ezért az összes lehetőség $2^{32}$, aminek a leírásához már 9 számjegyre van szükség. Ez rengeteg időt venne igénybe, így nem is járható út.
-
-Ha ezt a programot olyan bemenő adatokkal próbáljuk ki, amelyben A=0 vagy B=1, akkor a program helyesen működik, a hibát nem tudjuk felfedezni. Ezután azt gondolhatnánk, hogy reménytelen helyzetbe kerültünk: hiszen minden lehetséges adattal nem tudjuk kipróbálni a programot; ha pedig kevesebbel próbáljuk ki, akkor lehet, hogy nem vesszük észre a hibákat. A helyzet azért nem ennyire rossz: célunk csak az lehet, hogy a tesztelést olyan módszerrel hajtsuk végre, amellyel a próbák száma erősen lecsökkenthető.\\
-
-Tesztesetnek a be- és kimeneti adatok és feltételek együttes megadását nevezzük. Akkor tudunk a tesztelés eredményeiről bármit is mondani, ha van elképzelésünk arról, hogy adott bemenő adatra milyen eredményt várunk.\\
-
-\noindent Fogalmazzuk meg a tesztelés alapelveit:
-\begin{itemize}
-    \item 	A jó teszteset az, ami nagy valószínűséggel egy még felfedetlen hibát mutat ki a programban. Például két szám legnagyobb közös osztóját számoló programot az [5,5] adatpár után a [6,6]-tal teljesen felesleges kipróbálni (ugyanis igencsak rafinált, valószínűtlen elírás esetén viselkedhet a program [6,6]-ra másként, mint [5,5]-re).
-
-    \item 	A teszteset nemcsak bemenő adatokból, hanem a hozzájuk tartozó eredményekből is áll. Egyébként nem tudnánk a kapott eredmény helyes vagy hibás voltáról beszélni. A későbbi felhasználás miatt célszerű a teszteseteket is leírni a fejlesztői dokumentációban vagy egy önálló tesztelési jegyzőkönyvben.
-
-    \item	A meg nem ismételhető tesztesetek kerülendők, feleslegesen megnövelik a program-tesztelés költségeit, idejét. Nem is beszélve arról a bosszúságról, amikor a programunk egy hibás futását nem tudjuk megismételni, és így a hiba is felfedetlen marad.
-
-    \item	Teszteseteket mind az érvénytelen, mind az érvényes adatokra kell készíteni.
-
-    \item 	Minden tesztesetből a lehető legtöbb információt "ki kell bányászni”, azaz minden teszteset eredményét alaposan végig kell vizsgálni. Ezzel jelentősen csökkenthető a szükséges próbák száma.
-
-    \item	Egy próba eredményeinek vizsgálata során egyaránt fontos megállapítani, hogy miért nem valósít meg a program valamilyen funkciót, amit elvárunk tőle, illetve hogy miért végez olyan tevékenységeket is, amelyeket nem feltételeztünk róla.
-
-    \item	A program tesztelését csak a program írójától különböző személy képes hatékonyan elvégezni. Ennek oka, hogy a tesztelés nem "jóindulatú” tevékenység, saját munkájának vizsgálatához mindenki úgy áll hozzá, hogy önkéntelenül jónak feltételezi.
-\end{itemize}
-
-A programtesztelés módszereit két csoportba oszthatjuk aszerint, hogy a tesztelés során végrehajtjuk-e a programot, vagy nem. Ha csak a program kódját vizsgáljuk, akkor statikus (erről nem esik több szó), ha a programot végre is hajtjuk a tesztelés során, akkor dinamikus tesztelésről beszélünk.
-
-\paragraph{Dinamikus tesztelési módszerek}
-A dinamikus tesztelési módszerek alapelve az, hogy a programot működés közben vizsgáljuk. Teszteseteket kétféle módon tudunk választani. Egy lehetőség az ún. feketedoboz-módszer, más néven adatvezérelt tesztelés. E módszer alkalmazásakor a tesztelő nem veszi figyelembe a program belső szerkezetét, pontosabban nem azt tekinti elsődleges szempontnak, hanem a teszteseteket a feladat meghatározás alapján választja meg.
-
-A cél természetesen a lehető leghatékonyabb tesztelés elvégzése, azaz az összes hiba megtalálása a programban. Ez ugyan elvileg lehetséges, kimerítő bemenet tesztelést kell végrehajtani, a programot ki kell próbálni az összes lehetséges bemenő adatra. Ezzel a módszerrel azonban, mint korábban láttuk, mennyiségi akadályba ütközhetünk.
-
-Egy másik lehetőség a fehérdoboz-módszer (logika vezérelt tesztelés). Ebben a módszerben a tesztesetek megválasztásánál lehetőség van a program belső szerkezetének figyelembevételére is.
-
-A cél a program minél alaposabb tesztelése, erre jó módszer a kimerítő út tesztelés. Ez azt jelenti, hogy a programban az összes lehetséges utat végigjárjuk, azaz annyi tesztesetet hozunk létre, hogy ezt elérhessük vele. Az a probléma, hogy még viszonylag kis programok esetén is igen nagy lehet a tesztelési utak száma. Gondoljunk a ciklusokra! Sőt ezzel a módszerrel a hiányzó utakat nem lehet felderíteni.
-
-Mivel sem a fehérdoboz-módszerrel, sem a feketedoboz-módszerrel nem lehetséges a kimerítő tesztelés, el kell fogadnunk, hogy nem tudjuk egyetlen program hibamentességét sem szavatolni. A további cél ezek után az összes lehetséges teszteset halmazából a lehető leghatékonyabb teszteset-csoport kiválasztása lehet.
-
-A tesztelés hatékonyságát kétféle jellemző határozza meg: a tesztelés költsége és a felfedett hibák aránya. A leghatékonyabb teszteset-csoport tehát minimális költséggel maximális számú hibát fed fel.
-
-A feketedoboz- és fehérdoboz-teszteken kívül még érdemes megemlíteni olyan speciális teszteket, amikor nem a helyesség belátása a cél. Ilyen pl. a stresszteszt (nagy adatmennyiséget hogyan bír kezelni a program, jól skálázódik-e) vagy a hatékonysági teszt (végrehajtási idő tesztelése).
-
-\section{Az adattípus fogalma}
-
-\subsection{Alapfogalmak, jelölések}
-
-\begin{itemize}
-
-    \item	$A^{*}$ az A-beli véges sorozatok halmazát, $A^{\infty}$ az A-beli végtelen sorozatok halmazát jelöli.
-          A kettő uniója $A^{**} = A^{*} \cup A^{\infty}$ pedig az A-beli véges vagy végtelen sorozatok halmazát jelenti.
-
-    \item	Legyen $R \subseteq A \times \mathbb{L}$ egy logikai reláció. Ekkor az R igazsághalmaza
-          $\lceil R \rceil ::= R^{-1}(\left\{{igaz}\right\}) $
-
-    \item	Legyen I egy véges halmaz és legyenek $A_{i}, i \in I$ tetszőlege véges vagy megszámolható, nem üres halmazok.
-          Ekkor az $A = \underset{i \in I}{\times} A_{i}$ halmazt állapottérnek, az $A_{i}$ halmazokat pedig típusértékhalmazoknak nevezzük.
-
-    \item	Feladat: feladatnak nevezünk egy $F \subseteq A \times A$ relációt.\\
-          A feladat fenti definíciója természetes módon adódik abból, hogy a feladatot egy
-          leképezésnek tekintjük az állapottéren, és az állapottér minden pontjára megmondjuk,
-          hova kell belőle eljutni, ha egyáltalán el kell jutni belőle valahova.
-
-    \item Program:\\
-          Programnak nevezzük az $S \subseteq A \times A^{**}$ relációt, ha
-          \begin{enumerate}
-              \item	$\mathcal{D}_{S}=A$ (az állapottér minden pontjához rendel valamit, azaz a program minden pontban csinál valamit)
-              \item	$\forall \alpha \in \mathcal{R}_{S} : \alpha = red(\alpha)$ (az állapot megváltozik, vagy ha mégsem, az az abnormális működés jele)
-              \item	$\forall a \in A : \forall \alpha \in S(A) : |\alpha| \not = 0$ és $\alpha_{1}=a$
-          \end{enumerate}
-          \noindent A fenti definícióval a "működés” fogalmát akarjuk absztrakt módon megfogalmazni.
-
-\end{itemize}
-
-\subsection{Típusspecifikáció}
-
-Először bevezetünk egy olyan fogalmat, amelyet arra használhatunk, hogy pontosan
-leírjuk a követelményeinket egy típusértékhalmazzal és a rajta végezhető
-műveletekkel szemben.\\
-
-\noindent A $\mathcal{T_{S}}=(H,I_{S},\mathbb{F})$ hármast típusspecifikációnak nevezzük, ha
-teljesülnek rá a következő feltételek:
-
-\begin{enumerate}
-    \item H az alaphalmaz,
-
-    \item $I_{S} : H \to \mathbb{L} $ a specifikációs invariáns,
-
-    \item $T_{\mathcal{T}} = \left\{ {(\mathcal{T},x) | x \in \lceil I_{S}} \rceil\right\}$ a típusértékhalmaz,
-
-    \item $\mathbb{F} = \left\{ {F_{1},F_{2},...,F_{n}}\right\}$ a típusműveletek specifikációja, ahol\\
-          $\forall i \in [1..n]: F_{i} \subseteq A_{i} \times A_{i}$, $A_{i} = A_{i_{1}} \times ... \times A_{i_{n_{i}}}$ úgy,\\
-          hogy $\exists j \in [1..n_{i}]: A_{i_{j}} = T_{\mathcal{T}} $
-\end{enumerate}
-
-Az alaphalmaz és az invariáns tulajdonság segítségével azt fogalmazzuk meg,
-hogy mi az a halmaz, $T_{\mathcal{T}}$, amelynek elemeivel foglalkozni akarunk, míg a feladatok
-halmazával azt írjuk le, hogy ezekkel az elemekkel milyen műveletek végezhetők
-el.
-
-Az állapottér definíciójában szereplő típusértékhalmazok mind ilyen típusspecifikációban
-vannak definiálva. Az állapottér egy komponensét egy program csak a típusműveleteken keresztül változtathatja meg.
-\subsection{Típus}
-
-Vizsgáljuk meg, hogy a típusspecifikációban leírt követelményeket hogyan valósítjuk
-meg.\\
-
-\noindent A $\mathcal{T}=(\rho,I,\mathbb{S})$ hármast típusnak nevezzük, ha
-
-\begin{enumerate}
-    \item $\rho \subseteq E^{*} \times T$ a reprezentációs függvény (reláció),\\
-          T a típusértékhalmaz,\\
-          E az elemi típusértékhalmaz
-    \item $I : E^{*} \to \mathbb{L} $ típusinvariáns
-    \item $\mathbb{S} = \left\{ {S_{1},S_{2},...,S_{m}}\right\}$, ahol\\
-          $\forall i \in [1..m]: S_{i} \subseteq B_{i} \times B_{i}^{**}$ program, $B_{i} = B_{i_{1}} \times ... \times B_{i_{m_{i}}}$ úgy,\\
-          hogy $\exists j \in [1..m_{i}]: B_{i_{j}} = E^{*}$ és $\not \exists j \in [1..m_{i}]: B_{i_{j}} = T$
-\end{enumerate}
-
-A típus első két komponense az absztrakt típusértékek reprezentációját írja le, míg a programhalmaz a típusműveletek implementációját tartalmazza. Az elemi típusértékhalmaz lehet egy tetszőleges másik típus típusértékhalmaza vagy egy, valamilyen módon definiált legfeljebb megszámolható halmaz.
-
-\subsection{Invariáns}
-
-Az invariáns lényege, hogy ezt a tulajdonságot soha nem sérthetjük meg. Például halmaz típus esetén nem szabad, hogy megsérüljön
-az az invariáns tulajdonság, hogy egy halmazban egy elem csak egyszer fordulhat elő.
-
-\subsection{Reprezentáció}
-
-Azt, hogy egy típust milyen típusok segítségével, milyen módszerrel, stb., valósítottunk meg, reprezentációnak nevezzük. Például
-egy verem típust meg lehet valósítani tömb segítségével, de láncolt listával is.
-
-A reprezentáció a típusspecifikáció típusértékhalmazának leképezése a konkrét típusban, amit a reprezentációs függvény ad meg.
-
-\subsection{Implementáció}
-
-Az implementáció a típusspecifikáció típusműveleteinek megvalósítása a konkrét típus programhalmaza által.
-
-Az implementáció során a típus megvalósításakor a típusértékhalmaz megadását követően definiálni kell a típusműveleteket. Ahogyan a modellben is, a gyakorlatban is az állapottér változásait a program csak a típusműveleteken keresztül végezheti el.
-
-\subsection{Emészthetőbb módon}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.7\linewidth]{img/adattipus}
-    \caption{Adattípus}
-    \label{fig:adattipus}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.7\linewidth]{img/adattipus_pelda}
-    \caption{BigNumber példa}
-    \label{fig:adattipus_pelda}
-\end{figure}
-
-\section{A visszavezetés módszere}
-
-A programozási feladatok megoldásához különböző programozási mintákat, ún. programozási tételeket használunk fel, ezekre vezetjük vissza
-a megoldást.\\
-
-\noindent Lépései:
-\begin{enumerate}
-    \item	Megsejtjük a feladatot megoldó programozási tételt.
-    \item	Specifikáljuk a feladatot a programozási tétel jelöléseivel.
-    \item	Megadjuk a programozási tétel és a feladat közötti eltéréseket:
-          \begin{itemize}
-              \item	intervallum határok: konkrét érték vagy kifejezés (pl. $[1..\frac{n}{2}]$),
-                    a típusuk a $\mathbb{Z}$ helyett lehet annak valamely része (pl. $\mathbb{N}$)
-
-              \item	$\beta:[m..n] \to \mathbb{L}$ és/vagy $f:[m..n] \to H$ konkrét megfelelői
-
-              \item	a H megfelelője a szükséges művelettel
-                    \begin{itemize}
-                        \item	$(H,>)$ helyett pl. $(\mathbb{Z},>)$ vagy $(\mathbb{Z},<)$
-                        \item	$(H,+)$ helyett pl. $(\mathbb{Z},+)$ vagy $(\mathbb{R},*)$
-                    \end{itemize}
-              \item	a változók átnevezése
-          \end{itemize}
-    \item	A különbségek figyelembe vételével a tétel algoritmusából elkészítjük a konkrét feladatot megoldó algoritmust.
-\end{enumerate}
-
-\section{Felsoroló, a felsoroló típus specifikációja}
-
-A gyűjtemény (tároló, kollekció, iterált) egy olyan adat
-(objektum), amely valamilyen elemek tárolására alkalmas.
-\begin{itemize}
-    \item	Ilyenek az összetett szerkezetű, de különösen az iterált szerkezetű
-          típusok értékei: halmaz, sorozat (verem, sor, fájl), fa, gráf
-
-    \item	De vannak úgynevezett virtuális gyűjtemények is: pl. egész számok
-          egy intervallumának elemei, vagy egy természetes szám prím-osztói
-\end{itemize}
-
-\noindent Egy gyűjtemény feldolgozásán a benne levő elemek
-feldolgozását értjük.
-\begin{itemize}
-    \item	Keressük a halmaz legnagyobb elemét!
-    \item	Hány negatív szám van egy számsorozatban?
-    \item	Válogassuk ki egy fa leveleiben elhelyezett értékeket!
-    \item	Járjuk be az [m .. n] intervallum minden második elemét visszafelé!
-    \item	Adjuk össze az n természetes szám prím-osztóit!
-\end{itemize}
-
-\noindent A feldolgozni kívánt elemek felsorolását (bejárását) az alábbi
-műveletekkel szabványosítjuk:
-\begin{itemize}
-    \item	First() : Rááll a felsorolás első elemére, azaz elkezdi a felsorolást
-    \item	Next() : Rááll az elkezdett felsorolás soron következő elemére
-    \item	End() : Mutatja, ha a felsorolás végére értünk
-    \item	Current() : Visszaadja a felsorolás aktuális elemét
-\end{itemize}
-
-Egy felsorolásnak különböző állapotai vannak (indulásra kész,
-folyamatban van, befejeződött), és a műveletek csak bizonyos
-állapotokban értelmezhetők (máshol a hatásuk nem definiált).
-A feldolgozó algoritmus garantálja,	hogy a felsoroló műveletek mindig
-megfelelő állapotban kerüljenek	végrehajtásra.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.4\linewidth]{img/felsorolas_stuki}
-    \caption{A felsorolás algoritmusa}
-    \label{fig:felsorolas_stuki}
-\end{figure}
-
-A felsorolást sohasem a felsorolni kívánt gyűjtemény, hanem
-egy külön felsoroló objektum végzi.
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.7\linewidth]{img/felsorolo_speci}
-    \caption{A felsoroló objektum és típusa}
-    
-\end{figure}
-
-\section{Felsorolóra megfogalmazott programozási tételek}
-\subsection{Hogyan választunk algoritmust?}
+\section{A felsoroló és a bejárás szerződése}
+A gyűjtemény tartalmazhat tárolt elemeket, például egy tömböt alkotó értékeket, vagy lehet virtuális, mint az $[m..n]$ egész intervallum. A \kiemel{felsoroló} állapotot tároló objektum, amely adott sorrendben hozzáférhetővé teszi az elemeket. Az algoritmus így a gyűjtemény belső ábrázolásától függetlenül fogalmazható meg. Az azonos értékű előfordulások külön lépésekben is szerepelhetnek.
+
+\begin{description}
+\item[First()] Elindítja a bejárást. Ha van elem, az első lesz az aktuális, egyébként máris a végállapotba jutunk.
+\item[End()] Az elindított bejárásban igaz, ha már nincs aktuális elem. Az utolsó érvényes elemen még hamis.
+\item[Current()] Visszaadja az aktuális elemet, a pozíció megváltoztatása nélkül.
+\item[Next()] A következő elemre lép, vagy az utolsó után a végállapotba kerül.
+\end{description}
+A \texttt{Current()} és a \texttt{Next()} előfeltétele, hogy a bejárás már elindult és az \texttt{End()} hamis. Az utolsó elem és a végállapot közti különbség üres fájlnál és az utolsó rekord után különösen fontos.
+
+\begin{center}
+\begin{tikzpicture}
+\node[box] (a) at (0,0) {Indításra kész};
+\node[box] (b) at (5,0) {Érvényes elem};
+\node[box] (c) at (10,0) {Vége};
+\draw[->] (a)--node[lab,above]{First()\\van elem}(b);
+\draw[->] (b)--node[lab,above]{Next()\\utolsó után}(c);
+\draw[->] (b) edge[loop above] node[lab]{Next() ha van következő} (b);
+\draw[->] (a.south) -- ++(0,-.8) -| (c.south);
+\node[lab] at (5,-1.2) {First() üres bemeneten};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Teljes bejárás}
+\begin{lstlisting}[language={}]
+t.First()
+amig nem t.End()
+    feldolgoz(t.Current())
+    t.Next()
+\end{lstlisting}
+A ciklus elején az aktuális előfordulást megelőző összes elemet pontosan egyszer dolgoztuk fel. A feldolgozás és a lépés együtt őrzi meg ezt az invariánst. Véges bemenetnél a hátralévő elemek száma minden lépésben eggyel csökken.
+
+\proba{Miért előnyös a külön felsoroló?}{Két felsoroló ugyanazt a változatlan tömböt egymástól függetlenül járhatja be. Egy közösen használt, csak előre olvasható adatfolyamnál ehhez külön olvasási állapot vagy pufferelés kell.}
+
+\clearpage
+\section{Nevezetes gyűjtemények felsorolói}
+\subsection{Intervallum, tömb és sorozat}
+Az alábbi példákban az első index 1. Az $i$ a felsoroló állapotának része. Az \texttt{End()} feltételét minden hozzáférés előtt ellenőrizni kell.
+\begin{center}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Gyűjtemény & First & End & Current & Next\\\midrule
+$[m..n]$ & $i\gets m$ & $i>n$ & $i$ & $i\gets i+1$\\
+$A[1..n]$ tömb & $i\gets1$ & $i>n$ & $A[i]$ & $i\gets i+1$\\
+$s$ sorozat & $i\gets1$ & $i>|s|$ & $s_i$ & $i\gets i+1$\\\bottomrule
+\end{tabular}
+\end{center}
+Ha $m>n$, az intervallum üres. A tömbnél választhatunk értékeket vagy az indexeket szolgáltató felsorolót. Az utóbbi akkor előnyös, ha a találat helyét is kérik. A sorozat absztrakt sorrendet ad. Láncolt ábrázolásnál célszerű az aktuális csomópontot tárolni, mert a fejétől induló ismételt indexelés négyzetes időt eredményezhet.
+
+\kiemel{Mátrix.} Sorfolytonos bejárásnál előbb az oszlopindex nő. Az utolsó oszlop után a következő sor első eleme jön. Nulla sor vagy nulla oszlop esetén a felsorolás azonnal üres. Egy $2\times3$-as mátrix indexpárjai sorban $(1,1),(1,2),(1,3),(2,1),(2,2),(2,3)$.
+
+\subsection{Szekvenciális inputfájl}
+A reprezentáció része a fájl, a legutóbb beolvasott rekord és az olvasási státusz. Az első olvasás előkészíti az aktuális elemet. A \texttt{Next()} újra olvas, a \texttt{Current()} a tárolt rekordot adja vissza. A tananyagbeli modellben a sikertelen olvasás a végét jelzi. Valós alkalmazásban a formátumhibát vagy az olvasási hibát külön kezeljük.
+\abra{.62}{felsorolo_seqin.png}
+\proba{Mi történik egyetlen rekord esetén?}{Az első olvasás sikeres, a rekordot feldolgozzuk. A második olvasás jelzi a végét. Ha a hívó már beolvasta az első rekordot, annak feldolgozásával kezdünk. Egy újabb olvasás átugraná.}
+
+\clearpage
+\section{Hat programozási tétel felsorolóra}
+Legyen a bemenet $t$ által szolgáltatott $e_1,\ldots,e_n$ sorozat, $f:E\to H$ az értékfüggvény és $\beta:E\to\{\text{igaz},\text{hamis}\}$ a feltétel. A ciklusinvariáns a már feldolgozott $k$ elemről szól. A magyarázatot a hat algoritmus eredeti struktogramja követi.
+
+\subsection{Összegzés és számlálás}
+\kiemel{Összegzés.} Az eredmény $f(e_1)\oplus\cdots\oplus f(e_n)$, üres sorozatra az egységelem. Az asszociatív művelethez legyen $z$ egységelem. Kezdetben $s=z$, majd $s\gets s\oplus f(e)$ minden aktuális elemre. Az invariáns szerint $s$ az első $k$ elem képeinek összesítése. A sorrend számíthat, például szövegek összefűzésekor.
+
+\kiemel{Számlálás.} Az eredmény $|\{i\in[1..n]\mid\beta(e_i)\}|$. A nulla induló értéket pontosan igaz feltételnél növeljük. Így a számláló minden lépés után a feldolgozott megfelelő előfordulásokat számolja. Ez összegzés az igaz esethez 1-et, a hamishoz 0-t rendelő függvénnyel.
+
+\subsection{Maximumkiválasztás és feltételes maximumkeresés}
+\kiemel{Maximumkiválasztás.} A bemenet legyen nem üres, $H$ teljesen rendezett. Az első elem és értéke az induló jelölt. A másodiktól csak szigorú javuláskor cserélünk. Így $k\geq1$ feldolgozott elem után az eddigi legelső maximális elem és értéke van nálunk. A végén $f(e_j)\geq f(e_i)$ minden $i$-re. Az eredmény az $e_j$ elem és $f(e_j)$, az indexhez külön pozíció kell.
+
+\kiemel{Feltételes maximumkeresés.} A megfelelő elemek halmaza üres is lehet. Az eredmény egy logikai jelző, és siker esetén egy megfelelő elem a legnagyobb értékkel. Kezdetben nincs jelölt. Az első megfelelő elemet eltesszük, a többi megfelelőt csak javuláskor. Az invariáns szerint éppen akkor van jelölt, ha az első $k$ elem között akad megfelelő, és ekkor a jelölt ezek közül az első legjobb.
+
+\subsection{Lineáris keresés és kiválasztás}
+\kiemel{Lineáris keresés.} Az első $\beta$ tulajdonságú elemet keressük. A találatjelző kezdetben hamis. Amíg hamis és van elem, eltesszük az elemet, kiértékeljük a feltételt és lépünk. A találatig minden korábban vizsgált elemre hamis volt a feltétel. Ha a felsorolás találat nélkül elfogy, csak a hamis jelző értelmezett.
+
+\kiemel{Kiválasztás.} Előfeltétel, hogy van elérhető megfelelő elem. Amíg a feltétel hamis, továbblépünk. A kihagyott elemek egyike sem megfelelő, így az aktuális az első találat. A garantált találatig hátralévő lépések száma csökken. Ez végtelen sorozaton is működhet, ha a találat véges lépésben elérhető.
+
+\includepdf[pages={1-2},pagecommand={\thispagestyle{empty}}]{progtetel_felsorolo.pdf}
+
+\section{Visszavezetés és helyesség}
+\subsection{Hogyan választunk sémát?}
 Legyen a bemenet egy véges felsorolás, amely egy túra szakaszainak hosszát adja kilométerben. A példában az értékek sorban $4,7,2,7$. A feladat szövege határozza meg, mit kell megőrizni a már bejárt szakaszokról.
 \begin{description}
 \item[Összegzés.] A teljes hosszhoz nulláról indulunk, és minden hosszt hozzáadunk az eddigi összeghez. Az eredmény 20. Általánosan egységelemmel rendelkező asszociatív műveletet használhatunk.
 \item[Számlálás.] Hány szakasz hosszabb 5 km-nél? Csak igaz feltétel esetén növeljük a számlálót. Az eredmény 2. Ez az igaz esetekhez rendelt egyesek és a többihez rendelt nullák összege.
-\item[Maximumkiválasztás.] Nem üres bemeneten az első elem az induló jelölt. Szigorú javuláskor cseréljük le, így holtversenyben az első 7 km-es szakaszt kapjuk. Az érték mellett a helyet is tároljuk.
+\item[Maximumkiválasztás.] Nem üres bemeneten az első elem az induló jelölt. Szigorú javuláskor cseréljük le, így holtversenyben az első 7 km-es szakaszt kapjuk. Az indexhez a pozíciót is tároljuk.
 \item[Feltételes maximumkeresés.] Melyik a leghosszabb 6 km-nél rövidebb szakasz? Az első megfelelő elemig nincs jelölt. Utána csak megfelelő és jobb elemre váltunk. Az eredmény 4 km. Ha nincs találat, ezt külön logikai érték jelzi.
 \item[Lineáris keresés.] Az első 3 km-nél rövidebb szakasznál megállunk. Ez a harmadik. Ha a felsorolás előbb véget ér, sikertelenséget jelzünk.
 \item[Kiválasztás.] Ha előfeltétel garantálja, hogy van 2 km-es szakasz, elég az első ilyenig lépni. A garancia nélkül a keresés sémája szükséges.
 \end{description}
-\textbf{Helyesség.} A feltételes maximumkeresés invariánsa szerint pontosan akkor van jelölt, ha a feldolgozott részben volt megfelelő elem, és ilyenkor a jelölt ezek közül a legelső maximális. Kezdetben a rész üres. Egy új elem vagy változatlanul hagyja a jelöltet, vagy elsőként megfelel, vagy javít rajta. A végén az invariáns a teljes bemenetre érvényes. Egységnyi műveleti költségeknél mind a hat séma legfeljebb $O(n)$ időt és $O(1)$ segédtárat igényel.
 
-\includepdf[pages={1-2}]{progtetel_felsorolo.pdf}
+Egységnyi műveletköltség és rögzített méretű állapot mellett a hat algoritmus segédtára $O(1)$. Az első négy az összes elemet feldolgozza, ezért idejük $\Theta(n)$. Keresésnél és kiválasztásnál az első találatig szükséges vizsgálatok száma annak sorszáma. A legjobb eset állandó, a legrosszabb lineáris. A sikertelen lineáris keresés végigjárja a bemenetet.
 
-\section{Nevezetes gyűjtemények felsorolói}
+\proba{Mi marad a felsorolóban?}{Az előző lap lineáris keresése a találatot az \texttt{elem} változóba menti, majd lép. Ha az utolsó elem volt a találat, az \texttt{End()} már igaz. A kiválasztás ábrája a találaton áll meg. A folytatás előtt mindig nézd meg, melyik változatot használtad!}
 
-\subsection{Intervallum}
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.7\linewidth]{img/felsorolo_intervallum}
-    \caption{Intervallum felsorolója}
-    \label{fig:felsorolo_intervallum}
-\end{figure}
+\subsection{A legmagasabb ember első előfordulása}
+A visszavezetés során azonosítjuk a bemenetet, a kimenetet és az előfeltételt. Kiválasztjuk a sémát, megadjuk a felsorolót, $f$-et, szükség esetén $\beta$-t, valamint a műveletet vagy rendezést. Ellenőrizzük, hogy a séma előfeltétele teljesül és az eredmény kielégíti a feladat utófeltételét.
 
-\subsection{Tömb}
-Itt két különböző tömbtípus felsorolóját mutatjuk be: az egydimenziós (vektor) és a kétdimenziós tömbét (mátrix).
+A bemenet $N$ és az $A[1..N]$ magasságtömb, a kimenet a $k$ sorszám. A bemenet változatlan. Az előfeltétel $N\geq1$ és minden $A[i]>0$. A pozitivitás a példából ered, maga a maximumkiválasztás negatív értékekkel is működik.
+\[
+  1\le k\le N \quad\land\quad
+  (\forall i\in[1..N]: A[i]\le A[k])\quad\land\quad
+  (\forall j\in[1..k-1]: A[j]<A[k]).
+\]
+A felsoroló az $[1..N]$ intervallumot járja be, $f(i)=A[i]$. Kezdetben $k=1$. Ha $A[i]>A[k]$, akkor $k\gets i$. A $[165,182,182]$ bemeneten a 2. helyet kapjuk. A ciklus végén az első két kikötés a maximalitást, a harmadik az első előfordulást biztosítja. Az utolsó kikötés nélkül a 3. hely is megfelelne.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.7\linewidth]{img/felsorolo_vektor}
-    \caption{Vektor felsorolója}
-    \label{fig:felsorolo_vektor}
-\end{figure}
+\clearpage
+\section{Esettanulmány és tesztelés}
+\subsection{A legmagasabb horpadás}
+Az $x[1..n]$ magasságprofilban keressük a két szomszédjánál szigorúan alacsonyabb pontok közül a legmagasabbat. Azonos értékeknél az elsőt kérjük. A végpontoknak nincs két szomszédjuk. A felsorolás $[2..n-1]$, az érték $f(i)=x[i]$, a feltétel
+\[
+  \beta(i)=(x[i-1]>x[i])\land(x[i]<x[i+1]).
+\]
+Akár egyetlen jelölt sem lehet, ezért feltételes maximumkeresést alkalmazunk. A kimenet siker esetén a hely és az érték, egyébként a találat hiánya. A C\#-példákban a tömbindex 0-tól indul, a visszaadott sorszám 1-től.
+\begin{lstlisting}
+static (int Position, int Height)? HighestDip(int[] x)
+{
+    int best = -1;
+    for (int i = 1; i < x.Length - 1; ++i)
+    {
+        bool dip = x[i - 1] > x[i] && x[i] < x[i + 1];
+        if (dip && (best < 0 || x[i] > x[best]))
+            best = i;
+    }
+    return best < 0 ? null : (best + 1, x[best]);
+}
+\end{lstlisting}
+\kiemel{Bizonyítás.} A ciklus előtt üres a vizsgált tartomány. Az $i$-edik lépés előtt a már vizsgált belső pontok közt pontosan akkor nincs horpadás, ha \texttt{best} negatív. Egyébként az eddigi első legmagasabb horpadásra mutat. A nem megfelelő pont ezt nem változtatja meg. Az első horpadás létrehozza a jelöltet, később csak a magasabb cseréli le. A rövidzáras kiértékelés miatt a $-1$ indexet nem olvassuk. Minden lépésben eggyel kevesebb pont marad, így végül az invariáns a teljes tartományra igaz.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.7\linewidth]{img/felsorolo_matrix}
-    \caption{Mátrix sorfolytonos felsorolója}
-    \label{fig:felsorolo_matrix}
-\end{figure}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+Bemenet & Eredmény & Vizsgált eset\\\midrule
+$[\,], [4], [4,1]$ & nincs & Üres bejárási tartomány.\\
+$[2,1,2]$ & $(2,1)$ & Egyetlen belső pont.\\
+$[3,2,2,3]$ & nincs & Szigorúság, egyenlő szomszédok.\\
+$[3,2,3,2,3]$ & $(2,2)$ & A 4. hely is maximális, az első marad.\\
+$[0,-5,0,-2,0]$ & $(4,-2)$ & Negatív értékek és későbbi javulás.\\
+$[4,3,4,1,5]$ & $(2,3)$ & A második horpadás rosszabb.\\\bottomrule
+\end{tabularx}
 
-Megjegyzés: a felsorolás történhet másképpen is, például vektor esetén végezhetjük a felsorolást visszafelé, a tömb végétől kezdve, vagy mátrixnál alkalmazhatunk pl. oszlopfolytonos bejárást.
+\clearpage
+\subsection{Tesztesetek tervezése}
+A teszteset része a kiinduló állapot, a bemenet és az elvárt eredmény. A dinamikus teszt futtatja a programot. Statikus ellenőrzés például a kód átvizsgálása. A fejlesztő is írhat jó teszteket, a független felülvizsgálat pedig más feltételezéseket tárhat fel.
 
-\subsection{Sorozat}
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.7\linewidth]{img/felsorolo_sorozat}
-    \caption{Sorozat felsorolója}
-    \label{fig:felsorolo_sorozat}
-\end{figure}
+\kiemel{Feketedobozos megközelítés.} A specifikáció alapján képezzünk ekvivalenciaosztályokat, majd vizsgáljuk a határértékeket. A horpadásnál a 2 és 3 elem közti határ kritikus. A kimerítő tesztelés már két 16 bites bemenetnél $2^{32}=4\,294\,967\,296$ adatpárt jelent. Osztáskor a nulla nevezőt külön kell kezelni, a számláló értékétől függetlenül.
 
-\subsection{Halmaz}
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.7\linewidth]{img/felsorolo_halmaz}
-    \caption{Halmaz felsorolója}
-    \label{fig:felsorolo_halmaz}
-\end{figure}
+\kiemel{Fehérdobozos megközelítés.} A belső szerkezetből indulunk ki. Vizsgáljuk, hogy lefutott-e minden utasítás, és bejártuk-e a döntések kimeneteit. A teljes áglefedettség sem bizonyítja, hogy minden előírt funkció elkészült.
 
-\subsection{Szekvenciális inputfájl}
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.7\linewidth]{img/felsorolo_seqin}
-    \caption{Szekvenciális inputfájl felsorolója}
-    \label{fig:felsorolo_seqin}
-\end{figure}
+\kiemel{A séma ismerete.} A programozási tétel alapján célzott teszteket választunk. Ezt a kurzus szóhasználata szürkedobozos megközelítésként is tárgyalja, mert a specifikáció mellett a választott algoritmust is ismerjük.
+\abra{.73}{algoritmus-mintak_tesztesetei.PNG}
+\proba{Mi az üres bemenet helyes eredménye?}{Összegzésnél az egységelem, számlálásnál nulla, lineáris és feltételes maximumkeresésnél sikertelenség. A maximumkiválasztás és a kiválasztás előfeltétele sérül. Az ilyen hívások kezelését külön szerződés írhatja elő.}
 
-\section{Programozási tételekkel készült programok tesztelése}
-Három féle tesztelési stratégia van, ezek az alábbiak.
-\begin {enumerate}
-	\item Fekete doboz: a feladat (specifikációja) alapján felírt tesztesetek.
-		\begin {enumerate}
-			\item Az előfeltételt kielégítő (érvényes), illetve azt megszegő (érvénytelen)
-tesztadatokkal felírt tesztesetek.
-			\item Az utófeltétel alapján (?) generált tesztesetek vizsgálata.
-		\end {enumerate}
-	\item Fehér doboz: a kód alapján felírt tesztesetek.
-		\begin {enumerate}
-			\item Algoritmus minden utasításának kipróbálása
-			\item Algoritmus minden vezérlési csomópontjának (elágazás, ciklus) kipróbálása
-		\end {enumerate}
-	\item Szürke doboz: végrehajtható specifikáció által előrevetített algoritmus
-működését ellenőrző tesztesetek.
-		\begin {enumerate}
-			\item Ha a végrehajtható specifikáció ráadásul egy algoritmus-mintából származik,
-akkor az algoritmus-minta szokásos teszteseteit kell megvizsgálni.
-		\end {enumerate}
-\end {enumerate}
-A programozási tételek algoritmus-minták, ezért itt azok teszteseteivel fogunk foglalkozni.
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.7\linewidth]{img/algoritmus-mintak_tesztesetei}
-    \caption{Algoritmus-minták tesztesetei}
-    \label{fig:algoritmus-mintak_tesztesetei}
-\end{figure}
+\clearpage
+\section{C\#-példák és szóbeli önellenőrzés}
+A \texttt{foreach} az \texttt{IEnumerable<int>} bejárását végzi. C\#-ban a \texttt{MoveNext()} léptet és jelzi, hogy van-e érték. Az első hívás előtt még nincs aktuális elem. Az alábbi metódusok egy osztályba illeszthetők, az eredményeknek el kell férniük a választott típusokban.
+\begin{lstlisting}
+static long Sum(IEnumerable<int> xs) {
+    long sum = 0;
+    foreach (int x in xs) sum += x;
+    return sum;
+}
+static int Count(IEnumerable<int> xs, Predicate<int> ok) {
+    int count = 0;
+    foreach (int x in xs) if (ok(x)) ++count;
+    return count;
+}
+static int Maximum(IEnumerable<int> xs) {
+    using var it = xs.GetEnumerator();
+    if (!it.MoveNext()) throw new ArgumentException("Empty");
+    int best = it.Current;
+    while (it.MoveNext())
+        if (it.Current > best) best = it.Current;
+    return best;
+}
+static int? MaxWhere(IEnumerable<int> xs, Predicate<int> ok) {
+    int? best = null;
+    foreach (int x in xs)
+        if (ok(x) && (!best.HasValue || x > best.Value)) best = x;
+    return best;
+}
+static int? Search(IEnumerable<int> xs, Predicate<int> ok) {
+    foreach (int x in xs) if (ok(x)) return x;
+    return null;
+}
+static int SelectFirst(IEnumerable<int> xs, Predicate<int> ok) {
+    return Search(xs, ok) ?? throw new ArgumentException("No match");
+}
+\end{lstlisting}
+\texttt{Search} itt az elemet adja vissza, és lezárja a bejárást. Ha a hívó folytatná, a felsoroló állapotát is elérhetővé kell tenni.
 
-Példafeladat programozási tételre (programozási-mintára) építve:
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.7\linewidth]{img/programozasi_tetelre_epulo_feladat}
-    \caption{Feladat programozási tételre építve}
-    \label{fig:programozasi_tetelre_epulo_feladat}
-\end{figure}
+\proba{Mikor hibás a maximumot nulláról indítani?}{A $[-5,-2]$ maximuma $-2$, a nulla a bemenetben sem szerepel. Az első elemmel indítás vagy a külön találatjelző megoldja a problémát.}
+\proba{Mi változik, ha az utolsó maximális elemet kérik?}{Balról jobbra haladva azonos értéknél is cserélünk. A szigorú $>$ helyére $\geq$ kerül. Az invariáns és a holtversenyes teszt elvárt eredménye is módosul.}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.7\linewidth]{img/tesztesetek}
-    \caption{Példa tesztesetek}
-    \label{fig:tesztesetek}
-\end{figure}
+\clearpage
+\section{Önálló levezetés a szóbelihez}
+\subsection{Ugyanaz a feladat háromféle felsorolóval}
+Melyik az első, 5 km-nél hosszabb szakasz? Ha nincs ilyen, azt is jelezzük. Legyen $e$ egy rekord két mezővel, azonosítóval és hosszal. Az eredmény a megfelelő szakasz azonosítója. A megoldás lineáris keresés, mert a találat létezését semmi sem garantálja.
 
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+Felsorolt elem & Feltétel & Sikeres eredmény\\\midrule
+Rekord & $e.\mathrm{km}>5$ & $e.\mathrm{id}$\\
+Tömbindex & $A[i].\mathrm{km}>5$ & $A[i].\mathrm{id}$\\
+Mátrix indexpárja & $A[i,j].\mathrm{km}>5$ & $A[i,j].\mathrm{id}$\\\bottomrule
+\end{tabularx}
+A mátrixnál a bejárás sorrendje a specifikáció része. Ha az első sor második és a második sor első eleme is megfelelő, sorfolytonos bejárásban az előbbit, oszlopfolytonosban az utóbbit találjuk meg előbb. Az eredményként kért azonosító és a bejárási pozíció eltérhet.
+
+\subsection{Kézi futtatás előre olvasott fájlon}
+A fájl sorrendben az $(A,4)$, $(B,7)$, $(C,2)$ rekordokat tartalmazza. Az első rekordot már beolvastuk. A keresésnek azt a változatát futtatjuk, amely a vizsgálat után mindig továbblép.
+
+\begin{tabularx}{\linewidth}{@{}lXXX@{}}
+\toprule
+Pillanat & Aktuális rekord & Találatjelző & Mentett találat\\\midrule
+Indulás & $(A,4)$ & hamis & nincs\\
+Első lépés után & $(B,7)$ & hamis & nincs\\
+Második lépés után & $(C,2)$ & igaz & $(B,7)$\\\bottomrule
+\end{tabularx}
+
+Ha a feldolgozást folytatjuk, a $C$ rekord már a pufferben van. Egy újabb olvasás elveszítené ezt a rekordot. Ha a találat az utolsó elem volt, a következő olvasás végállapotot jelez, de a találat ettől még sikeres.
+
+\proba{Mi változna, ha a leghosszabb megfelelő szakaszt kérnék?}{Az első találat után tovább kell keresni, mert lehet jobb jelölt. A feltételes maximumkeresésben $\beta(e)$ a hosszkorlát vizsgálata, $f(e)$ a hossz. Ha a feltétel pont a maximalizált hossz alsó korlátja, nem üres bemeneten a teljes maximum utólagos ellenőrzése is jó megoldás.}
+\proba{Mit írj fel először a táblára?}{Nevezd meg a bemenetet, a kimenetet és az előfeltételt. Írd fel a bejárás sorrendjét, a feltételt és az értékfüggvényt. Ezután mutasd meg a ciklusinvariánst, a leállás okát és egy határesetet.}
+
+\clearpage
+\section{A hat séma formális helyessége}
+Legyen $e_1,\ldots,e_n$ véges bemenet. A ciklusfejnél $k$ a már megvizsgált elemek száma, $0\le k\le n$. A bejáró a következő vizsgálandó elemre mutat, vagy a végén áll. A kiválasztásnál $k$ csak az átugrott elemeket számolja. Legyen
+\[
+B_k=\{i\mid 1\le i\le k,\ \beta(e_i)\},\qquad v_i=f(e_i).
+\]
+A $j$ index a bizonyításban a kiválasztott előfordulást azonosítja. A megvalósításban elegendő lehet az elem és az érték. Szigorú javítással az első maximális előfordulást tartjuk meg.
+
+\subsection{Ciklusinvariánsok}
+\begin{description}
+\item[Összegzés] $s=z\oplus v_1\oplus\cdots\oplus v_k$. Kezdetben $k=0$ és $s=z$. Az új értéket jobbról hozzákapcsolva pontosan a következő prefix összegét kapjuk.
+\item[Számlálás] $c=|B_k|$. Kezdetben nulla. Az új index pontosan akkor növeli eggyel a halmaz méretét, amikor a program növeli a számlálót.
+\item[Maximumkiválasztás] $1\le k\le n$ és
+\[
+j=\min\{i\in[1..k]\mid v_i=\max_{1\le h\le k}v_h\}.
+\]
+Nem üres bemeneten $j=k=1$ jó kezdés. Ha $v_{k+1}>v_j$, az új elem egyedül a legjobb. Különben a korábbi első maximum megmarad.
+\item[Feltételes maximumkeresés] $\mathrm{van}\iff B_k\ne\varnothing$. Ha van jelölt, akkor
+\[
+j=\min\{i\in B_k\mid v_i=\max_{h\in B_k}v_h\}.
+\]
+Kezdetben $B_0=\varnothing$. Az első megfelelő elem indítja a maximumot. Ezután csak megfelelő és jobb elem cserélheti le. Hamis jelző mellett a jelöltet nem olvassuk.
+\item[Lineáris keresés] A 6. oldal léptető változatában $\mathrm{van}\iff B_k\ne\varnothing$, találatkor $j=\min B_k$ és az eltett elem $e_j$. Ha a ciklus folytatódik, eddig nincs találat. Az első megfelelő elem beállítja a jelzőt és lezárja a keresést.
+\item[Kiválasztás] Legyen $r=\min B_n$, amely az előfeltétel miatt létezik. Az invariáns $0\le k<r$ és $B_k=\varnothing$. Ha a következő elem sem megfelelő, akkor $k+1<r$, így a lépés biztonságos. Kilépéskor $k+1=r$.
+\end{description}
+
+\clearpage
+\subsection{A bizonyítás menete és a költségek}
+\begin{enumerate}
+\item \kiemel{Inicializálás.} Az előfeltételből és a kezdőértékekből következzen az invariáns. A sima maximumkiválasztásnál már egy elemet feldolgoztunk, a többi sémánál kezdetben egyet sem.
+\item \kiemel{Megőrzés.} Feltételezzük, hogy a ciklusfejben igaz az invariáns és a ciklusfeltétel. Minden ágon igazoljuk a műveletek értelmezettségét és a következő ciklusfejre az invariánst.
+\item \kiemel{Kilépés.} Az invariánsból és a hamis ciklusfeltételből vezessük le az utófeltételt. Teljes bejárásnál $k=n$. Keresésnél vagy az első megfelelő elemet kaptuk meg, vagy a teljes bemenetet kizártuk.
+\end{enumerate}
+Ezzel a részleges helyességet igazoltuk. A teljes helyességhez a leállás is kell. A teljes bejárás és a véges lineáris keresés variánsa $n-k$. A kiválasztásnál az első találatig szükséges további lépések száma $r-1-k$. Ezek nemnegatív egészek, és minden cikluslépés szigorúan csökkenti őket.
+
+\begin{tabularx}{\linewidth}{@{}Xlll@{}}
+\toprule
+Séma & Legjobb idő & Legrosszabb idő & Segédtár\\\midrule
+Összegzés & $\Theta(n)$ & $\Theta(n)$ & $O(1)$\\
+Számlálás & $\Theta(n)$ & $\Theta(n)$ & $O(1)$\\
+Maximumkiválasztás & $\Theta(n)$ & $\Theta(n)$ & $O(1)$\\
+Feltételes maximumkeresés & $\Theta(n)$ & $\Theta(n)$ & $O(1)$\\
+Lineáris keresés & $\Theta(1)$ & $\Theta(n)$ & $O(1)$\\
+Kiválasztás & $\Theta(1)$ & $\Theta(n)$ & $O(1)$\\\bottomrule
+\end{tabularx}
+
+A táblázat rögzített méretű állapotot, állandó idejű bejáróműveleteket, értékelést és összehasonlítást feltételez. Az eredmény tárolási költségét külön kezeljük. Ha a következő érték kiszámítása önmagában bejár egy gyűjteményt, ennek idejét is bele kell számolni. Változatlan szövegek ismételt összefűzése például újra és újra másolhatja a teljes prefixet.
+
+\proba{Miért kell külön bizonyítani a leállást?}{Egy végtelen, csak páratlan számokat adó felsorolásban páros számot keresve minden ciklusfejben igaz, hogy eddig nem volt találat. Ettől a keresés még nem ér véget. A kiválasztás létezési előfeltétele erre a példára sérül.}
+
+\clearpage
+\section{Egymásba ágyazott programozási tételek}
+\kiemel{Feladat.} Egy túralistában minden túrához véges számú szakasz tartozik. Melyik az első olyan, legalább három szakaszból álló túra, amelynek a legnagyobb az összhossza? A szakaszhosszak nemnegatív egész méterben adottak. A lista üres is lehet.
+
+\begin{itemize}
+\item A külső felsoroló a túrákat járja be. A külső séma feltételes maximumkeresés, mert nem biztos, hogy akad megfelelő túra.
+\item A belső felsoroló az aktuális túra szakaszait járja be. Egy ciklusban párhuzamosan összegzünk és számlálunk. Minden új túránál nullázzuk mindkét változót.
+\item A külső feltétel $\beta(t)=(\mathrm{db}(t)\geq3)$, az érték $f(t)=\sum_{s\in t}s$. A találatjelzőt az alábbi kódban a hiányzó eredmény jelöli.
+\end{itemize}
+\begin{lstlisting}
+static (int Position, long Total)? LongestTour(
+    IEnumerable<IEnumerable<int>> tours)
+{
+    (int Position, long Total)? best = null;
+    int position = 0;
+    foreach (var tour in tours) {
+        ++position;
+        long total = 0;
+        int count = 0;
+        foreach (int length in tour) {
+            total += length;
+            ++count;
+        }
+        if (count >= 3 && (!best.HasValue || total > best.Value.Total))
+            best = (position, total);
+    }
+    return best;
+}
+\end{lstlisting}
+A belső invariáns a látott szakaszok darabszámát és összegét rögzíti. A belső ciklus végén mindkét adat helyes, így a külső frissítés az előző fejezet bizonyított sémáját követi. Ha $m$ túra összesen $N$ szakaszt tartalmaz, az idő $\Theta(m+N)$, a segédtár a két bejáró állapotán felül állandó.
+
+\proba{Mit kapunk a $[[90],[2,3,4],[],[4,4,1]]$ bemenetre?}{A 90 méteres túra túl kevés szakaszból áll. Két túra is 9 méteres, ezért a helyes eredmény $(2,9)$. Az üres belső lista nem állítja le a külső bejárást. Ha minden túra legfeljebb két szakaszos, az eredmény \texttt{null}.}
+\clearpage
+\section{Szóbeli mintafelelet}
+A felsoroló célja, hogy különválasszam a bejárás módját attól, amit a bejárt elemekkel végzek. Például ugyanazzal a számlálással tudom megmondani, hány hosszú szakasz van egy tömbben és egy fájlban. A különbség az, hogy a következő adatot az egyik esetben indexeléssel, a másikban olvasással kapom meg.
+
+A bejárást a First művelettel kezdem. Mielőtt az aktuális elemet lekérdezném, ellenőrzöm az End értékét. Ha még van elem, a Current adja az értéket, a Next pedig továbblép. Az End az utolsó elemen még hamis. Ezért egyetlen rekord esetén az első sikeres olvasás után még feldolgozom a rekordot, és a következő olvasás jelzi a végét. Ha már van előre olvasott adat, azzal kezdek.
+
+Intervallumnál az aktuális érték maga a számláló. Tömbnél az aktuális indexhez tartozó értéket adom vissza, de ha a helyet keresem, magukat az indexeket is felsorolhatom. Sorozatnál a megfelelő pozíciót kell követni. Láncolt ábrázolásnál célszerű az aktuális csomópontot tárolni.
+
+A megfelelő tételt az eredmény és az előfeltétel alapján választom. Összegzésnél az egységelemből indulok, és az aktuális elem képét hozzákapcsolom az eddigi eredményhez. A számlálás ennek speciális esete. A megfelelő elemekhez egyet, a többiekhez nullát rendelek. Maximumkiválasztásnál az első elemből indulok, ezért itt nemüresség kell. Ha csak egy feltételnek megfelelő elemeket rangsorolok, előfordulhat, hogy nincs jelölt. Ekkor feltételes maximumkeresést használok. Ha viszont az első megfelelő elemet kérem, lineáris keresést végzek. Garantált találat esetén elég a kiválasztás.
+
+Ezt a legmagasabb horpadás példáján mutatom meg. A végpontokat kizárom, mert nincs két szomszédjuk. A belső indexeket járom be. A feltétel szerint a pont mindkét szomszédjánál alacsonyabb, az értékfüggvény maga a magasság. Egy monoton sorozatban nincs horpadás, tehát a feltételes maximumkeresés illik a feladatra.
+
+Az invariánsom szerint a jelző pontosan akkor igaz, ha a már feldolgozott pozíciók között volt horpadás, és ilyenkor az eltett index az első legmagasabb horpadásé. Kezdetben ez igaz az üres részre. A nem megfelelő pontot átugrom. Az első megfelelő pontot eltárolom, később csak szigorú javuláskor cserélek. Így holtversenyben az első marad. A hátralévő indexek száma csökken, tehát a ciklus leáll, és az invariáns a teljes tartományra adja az eredményt.
+
+Végül az elvárt eredményeket is megadva tesztelek. Két pontnál nincs belső index. A $[3,2,3,2,3]$ profilnál a második pontot várom. Negatív értékekkel kiderülhet a téves nullás inicializálás. A kód alapján külön ellenőrzöm az első jelölt felvételét, a javítást és a megtartást. A bejárás közvetlen tömbeléréssel lineáris idejű, a segédtára állandó.
+\clearpage
+\section{Húsz gyakorlókérdés mintaválasszal}
+\kiemel{1. Mi a virtuális gyűjtemény?}\par\nopagebreak
+Az elemeket előállíthatom tárolás nélkül. Az egész intervallumhoz elegendő a két határ és az aktuális érték.\par\medskip
+
+\kiemel{2. Mikor igaz először az End üres fájlnál?}\par\nopagebreak
+Már az első olvasási kísérlet után. Ilyenkor a Current nem használható.\par\medskip
+
+\kiemel{3. Miért külön művelet a Current és a Next?}\par\nopagebreak
+Az aktuális elem többször is lekérdezhető, miközben a pozíció csak a léptetéssel változik.\par\medskip
+
+\kiemel{4. Hogyan számít a bejárási sorrend?}\par\nopagebreak
+Az első találat és az első maximális elem helye függhet tőle. Nem kommutatív összegzésnél az érték is változhat.\par\medskip
+
+\kiemel{5. Mi az üres szorzat értéke?}\par\nopagebreak
+Egy, mert a szorzás egységeleme az egy. Nulláról indítva minden szorzat nulla lenne.\par\medskip
+
+\kiemel{6. Hogyan számolnád meg a páros számokat összegzéssel?}\par\nopagebreak
+Páros számhoz 1-et, páratlanhoz 0-t rendelek. E képek összege a darabszám.\par\medskip
+
+\kiemel{7. Miért nem jó a legkisebb gépi egész minden maximumhoz?}\par\nopagebreak
+Más rendezett típusoknál nem biztos, hogy van ilyen kezdőérték. Az első valódi elem a helyet is megadja.\par\medskip
+
+\kiemel{8. Mi kell az utolsó maximális elemhez?}\par\nopagebreak
+Balról jobbra haladva egyenlő értéknél is frissítem a jelöltet, így az utolsó előfordulás marad meg.\par\medskip
+
+\kiemel{9. Miért kell a találatjelző?}\par\nopagebreak
+Elkülöníti a jelölt hiányát minden szabályos értéktől. Nulla is lehet érvényes eredmény.\par\medskip
+
+\kiemel{10. Miért nem kérdezzük le a Current értékét az End után?}\par\nopagebreak
+Nincs érvényes aktuális elem. Az utolsó találatot szükség esetén még a lépés előtt el kell menteni.\par\medskip
+
+\clearpage
+\subsection*{Gyakorlókérdések 11--20}
+\kiemel{11. Mi különbözteti meg a kiválasztást a kereséstől?}\par\nopagebreak
+Kiválasztásnál előfeltétel a találat létezése. Keresésnél a sikertelenség is szabályos eredmény.\par\medskip
+
+\kiemel{12. Miért állhat le kiválasztás végtelen sorozaton?}\par\nopagebreak
+Ha az első megfelelő elem véges sorszámú, a hozzá vezető hátralévő lépések száma szigorúan csökken.\par\medskip
+
+\kiemel{13. Mi az invariáns és a variáns különbsége?}\par\nopagebreak
+Az invariáns megőrzött állítás. A variáns egy jól megalapozott rendezés szerint csökkenő mennyiség, amely a leállást igazolja.\par\medskip
+
+\kiemel{14. Hány összehasonlítást végez a szokásos maximumkiválasztás?}\par\nopagebreak
+Nem üres, $n$ elemű bemeneten $n-1$ érték-összehasonlítást. Az első elem a kezdő jelölt.\par\medskip
+
+\kiemel{15. Miért csak a belső indexeket vizsgáljuk a horpadásnál?}\par\nopagebreak
+A két végpont egyik szomszédja hiányzik. Háromnál kevesebb pont esetén üres a jelöltek tartománya.\par\medskip
+
+\kiemel{16. Hogyan tesztelnéd a szigorú egyenlőtlenséget?}\par\nopagebreak
+A $[3,2,2,3]$ profilban nincs szigorú horpadás. Egy megengedő feltétel téves találatot adhat.\par\medskip
+
+\kiemel{17. Mit bizonyít a teljes áglefedettség?}\par\nopagebreak
+A vizsgált döntési kimeneteket bejártuk. Ettől még hiányozhat egy teljes előírt funkció.\par\medskip
+
+\kiemel{18. Mikor lehet négyzetes egyetlen ciklus?}\par\nopagebreak
+Ha minden indexelés a láncolt lista fejétől indul, a hozzáférések ideje összeadódva négyzetes lehet.\par\medskip
+
+\kiemel{19. Miért kell nullázni a belső összeget?}\par\nopagebreak
+Az aktuális túra hosszát akarjuk összehasonlítani. A korábbi túrák adatai meghamisítanák ezt az értéket.\par\medskip
+
+\kiemel{20. Mikor lehet egyszerre két sémát végrehajtani?}\par\nopagebreak
+Ha ugyanaz a bejárási sorrend elég, és a frissítések összeegyeztethetők. Az összeg és a darabszám így egyszerre képezhető.\par\medskip
+
+\clearpage
+\section{Egyoldalas összefoglaló}
+\kiemel{Bejárás.} First után End vizsgálat, majd Current, feldolgozás és Next. Az utolsó elem még érvényes. Fájlnál őrizd meg az olvasási státuszt és az előre olvasott rekordot. Intervallumon az index, tömbön az érték vagy az index, sorozaton az aktuális előfordulás lehet az eredmény.
+
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+Tétel & Kezdőállapot & Amit megőrzünk\\\midrule
+Összegzés & Egységelem & A prefix összesített képe.\\
+Számlálás & Nulla & A megfelelő elemek száma.\\
+Maximumkiválasztás & Első elem & Az első legjobb elem és értéke.\\
+Feltételes maximum & Nincs jelölt & Létezés és siker esetén a megfelelő maximum.\\
+Lineáris keresés & Nincs találat & Az első találat előtt minden vizsgált elem kiesett.\\
+Kiválasztás & Garantált találat & Az első megfelelő elem még elérhető.\\\bottomrule
+\end{tabularx}
+
+\subsection*{Visszavezetés és bizonyítás}
+\begin{enumerate}
+\item Add meg a bemenetet, a kívánt eredményt és az előfeltételt.
+\item Válassz felsorolót, sorrendet, feltételt, értékfüggvényt és műveletet.
+\item Igazold a séma előfeltételét. Mutasd meg, hogy utófeltétele elegendő.
+\item Inicializálás, megőrzés, kilépés. Külön igazold a leállást a csökkenő variánssal.
+\end{enumerate}
+\kiemel{Költség.} Egységnyi lépésköltségnél a teljes bejárás $\Theta(n)$. Az első találat keresése a helyétől függően $\Theta(1)$ és $\Theta(n)$ közötti. A fő sémák segédtára rögzített méretű állapotnál $O(1)$.
+
+\subsection*{Tesztelési ellenőrzőlista}
+Üres, egyelemű és hosszabb bemenet. Első és utolsó találat, nincs találat, több egyforma maximum, minden érték negatív. Próbáld ki, hogy a legnagyobb érték nem felel meg a feltételnek. Rögzítsd az elvárt eredményt és azt is, mely kimenetek értelmezettek.
+
+\proba{Egy példa, amellyel összekötheted a fogalmakat}{Legmagasabb horpadás: belső indexek, két szigorú összehasonlítás, érték a magasság, feltételes maximumkeresés. Holtversenynél a szigorú javítás az elsőt tartja meg.}
+\clearpage
+\section{TopRoutes: versenypontozás felsorolókkal}
+\kiemel{Kapcsolódás a szakdolgozatomhoz.} A TopRoutes mászótermi alkalmazásban ugyanaz a versenyző több fordulóban, több próbálkozással is teljesíthet egy utat. A verseny összesítésében egy út tetejének elérése (top) és egy adott zóna elérése mászónként csak egyszer ér pontot. A bejárandó elemek megválasztása ezért már a pontozás előtt eldönti, hogy helyes lehet-e az eredmény.
+
+\subsection{Egy út, két mászó, három bejegyzés}
+A következő kézi példa a \texttt{PopularityBased} szabályt használja. A top kerete 1000 pont, zónánként 100 pont osztható szét az adott zónát elérő különböző mászók között. A táblázat a pontozónak átadott, egyszerűsített adatokat mutatja.
+
+\begin{center}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Mászó & Út & Top & Zónák & Mit jelent a sor?\\\midrule
+Anna & A & nem & 1 & Első próbálkozás.\\
+Anna & A & igen & 1, 2 & Később elérte a tetejét is.\\
+Béla & A & nem & 1 & Csak az első zónáig jutott.\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{enumerate}
+\item \kiemel{Csoportosítás.} A kulcs a \texttt{(UserId, RouteId)} pár. Az azonos párhoz tartozó sorokból egy eredményt képzek. A top igaz, ha bármelyik sorban igaz. A zónák az elért zónaszámok unióját alkotják.
+\item \kiemel{Számlálás.} Az A utat egy mászó teljesítette. Az első zónát ketten, a másodikat egyvalaki érte el. A zóna nevezőjének kulcsa a \texttt{(RouteId, Zone)} pár, mert másik úton is lehet 1-es zóna.
+\item \kiemel{Összegzés.} Minden elért eredmény a saját keretéből kap részesedést. Így Anna és Béla pontszáma
+\[
+ P_{\text{Anna}}=\frac{1000}{1}+\frac{100}{2}+\frac{100}{1}=1150,
+ \qquad P_{\text{Béla}}=\frac{100}{2}=50.
+\]
+\end{enumerate}
+Az összeg $1200$ pont. A felosztás előtti ismétlésszűrés miatt Anna első sorának újbóli hozzáadása sem változtat a pontokon. A megvalósítás a teljes pontösszeget kerekíti hat tizedesjegyre.
+
+\proba{Miért nem elég azt ellenőrizni, hogy összesen 1200 pontot kaptak?}{Ha az első zóna száz pontját a három nyers bejegyzés között osztanánk szét, Anna kétszer részesülne belőle. Az összeg ugyanannyi maradna. Ezért a tesztben a két egyéni pontszámot is ellenőrizni kell.}
+
+\clearpage
+\subsection{Helyezések holtversenynél}
+A \texttt{CompetitionResultCalculator.CalculateRanks} már rendezett eredménylistát kap. Az első mászó helyezése 1. Ha a következő sor a pontozási szabály szerint egyenértékű az előzővel, átveszi annak helyezését. Különben az egytől számozott aktuális pozíció lesz a helyezés.
+
+\begin{center}
+\begin{tabular}{@{}cccl@{}}
+\toprule
+Index a kódban & Pont & Helyezés & Indoklás\\\midrule
+0 & 100 & 1 & Első sor.\\
+1 & 100 & 1 & Az előzővel azonos eredmény.\\
+2 & 90 & 3 & Két versenyző is megelőzi.\\\bottomrule
+\end{tabular}
+\end{center}
+
+\kiemel{Invariáns.} Az első $k$ feldolgozott sor mindegyikének helyezése eggyel több, mint a nála szigorúan jobb eredmények száma. Új pontcsoport kezdetén az összes korábbi sor jobb. Holtversenynél a jobb eredmények száma változatlan. A rendezett bemenet miatt elég az előző sort vizsgálni.
+
+A pontszám szerinti összehasonlítás itt a népszerűségalapú módra vonatkozik. A másik ág a nehézségi fokozatonkénti topszámokat veti össze az első eltérésig. Az azonos eredményű sorok megjelenítési sorrendjét a felhasználóazonosító is rendezheti, de ez nem bontja fel a holtversenyt.
+
+\subsection{Mit bizonyítanak a saját tesztjeim?}
+\begin{description}
+\item[T10] A szakdolgozat tesztjében egyetlen mászó ugyanazon útján ismétlődnek a topok és a zónák. Az eredmény 1 top, 2 zóna és 1200 pont. A második mászóval bővített előző példa az osztozást is vizsgálja.
+\item[T11] A $100,100,90$ pontos sorozatra a várt helyezések $1,1,3$. Ez kiszűri azt a hibát, amikor minden új pontértéknél csak eggyel növelnénk a helyezést.
+\end{description}
+\kiemel{Költség.} A helyezésképzés a népszerűségalapú módban $p$ rendezett eredményre $\Theta(p)$ idő, a kimeneti tömbön felül $O(1)$ segédtár. A teljes pontozó külön csoportosít, szótárakat épít és rendez. Az egyszerű összegzés tárigénye ezért nem vihető át a teljes szolgáltatásra.
+
+\proba{Hogyan mondanám el a szóbelin?}{A szakdolgozatomban először meghatározom, mi számít egy elemnek. A zónánál a mászó, az út és a zónaszám együtt azonosítja a jutalmazható teljesítményt. Ezekből számlálással kapom a nevezőket, majd mászónként összegzem a pontokat. A helyezést külön bejárás adja.}
+\vfill
+{\footnotesize\textit{Egységes falmászótermi webalkalmazás}, a PDF 36--37., 72. és 75. oldala. F-09, F-22, T10--T11. TopRoutes \texttt{8fab3854}: \texttt{CompetitionResultCalculator.cs}, \texttt{CompetitionScoringTests.cs}.}
 \end{document}
 

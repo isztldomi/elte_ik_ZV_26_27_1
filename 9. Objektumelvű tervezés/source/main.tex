@@ -1,35 +1,54 @@
-\documentclass[a4paper]{article}
+\documentclass[a4paper,11pt]{article}
 \usepackage[T1]{fontenc}
-\usepackage[magyar]{babel}
-\usepackage{url}
-\setlength{\emergencystretch}{3em}
-
-\usepackage{listings}
 \usepackage[utf8]{inputenc}
-\usepackage{graphicx}
-\usepackage{float}
-\usepackage[a4paper, margin=0.7in]{geometry}
-\usepackage{amsthm}
-\usepackage{fancyhdr}
-\usepackage{setspace}
-
-\onehalfspacing
-
-\renewcommand{\figurename}{ábra}
-\newenvironment{tetel}[1]{\paragraph{#1 \\}}{}
-
-\setlength{\headheight}{16pt}
+\usepackage[magyar]{babel}
+\usepackage{lmodern,microtype,amsmath,amssymb}
+\usepackage[margin=23mm,headheight=16pt]{geometry}
+\usepackage{fancyhdr,graphicx,float,booktabs,tabularx,enumitem,listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,babel}
+\usepackage{tcolorbox}
+\definecolor{ink}{HTML}{153553}
+\definecolor{accent}{HTML}{006964}
+\usepackage[colorlinks,linkcolor=ink,urlcolor=accent]{hyperref}
+\hypersetup{pdftitle={9. Objektumelvű tervezés}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\renewcommand{\arraystretch}{1.25}
+\linespread{1.055}\selectfont
+\raggedbottom
 \pagestyle{fancy}
-\lhead{\it{PTI BSc Záróvizsga tételek}}
-\rhead{9. Objektumelvű tervezés}
-
-\title{\textbf{{\Large ELTE IK - Programtervező Informatikus BSc} \vspace{0.2cm} \\ {\huge Záróvizsga tételek}} \vspace{0.3cm} \\ 9. Objektumelvű tervezés}
-\author{}
-\date{}
-
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{accent} ELTE IK \quad PTI BSc}
+\fancyhead[R]{\small\sffamily 9. Objektumelvű tervezés}
+\fancyfoot[R]{\sffamily\thepage}
+\fancyfoot[L]{\small\sffamily\color{ink} Záróvizsga \quad 2026/2027. I. félév}
+\newcommand{\kiemel}[1]{\textbf{\color{accent}#1}}
+\newcommand{\proba}[2]{\begin{tcolorbox}[colback=accent!5,colframe=accent,boxrule=.5pt,arc=1mm]
+\kiemel{#1}\par #2\end{tcolorbox}}
+\newcommand{\abra}[2]{\begin{center}\includegraphics[width=#1\linewidth]{img/#2}\end{center}}
+\lstset{language=[Sharp]C,basicstyle=\small\ttfamily,keywordstyle=\color{accent}\bfseries,
+backgroundcolor=\color{ink!5},columns=fullflexible,keepspaces=true,
+showstringspaces=false,breaklines=true,frame=single,rulecolor=\color{ink!15},framesep=5pt,xleftmargin=6pt,xrightmargin=6pt}
+\tikzset{every picture/.style={font=\small\sffamily,>=Stealth,draw=ink},
+box/.style={draw=ink,fill=ink!4,minimum height=8mm,inner sep=5pt,align=center},
+lab/.style={font=\footnotesize\sffamily,align=center,fill=white,inner sep=2pt}}
+\newcommand{\umlclass}[6]{%
+\node[draw=ink,fill=ink!3,inner sep=0pt] (#1) at (#2,#3)
+{\begin{tabular}{@{\hspace{4pt}}p{5.45cm}@{\hspace{4pt}}}
+\centering\arraybackslash\textbf{#4}\\\hline
+#5\\\hline
+#6
+\end{tabular}};}
 \begin{document}
-\maketitle
-
+\thispagestyle{empty}
+{\sffamily\bfseries\color{accent} ELTE IK \quad PROGRAMTERVEZŐ INFORMATIKUS BSc \hfill 2026/2027. I.}
+\par\medskip
+{\sffamily\bfseries\LARGE\color{ink} 9. Objektumelvű tervezés}\par
+{\color{accent}\rule{\linewidth}{1pt}}
+A túrafoglalás példáján végigkövetjük, hogyan lesz a szervező igényéből ellenőrizhető követelmény, megvalósított szolgáltatás és biztonsággal kiadható verzió.
 \subsection*{Témakörök}
 \begin{itemize}
 \item \textbf{Nagy rendszerek fejlesztési fázisai, fejlesztési módszerek.} Klasszikus (vízesés, spirál, V-modell) és agilis (Scrum, Kanban, XP) megközelítések.
@@ -37,534 +56,492 @@
 \item \textbf{Tervezési minták szerepe, osztályozása} (létrehozási, szerkezeti, viselkedési). Egyke, Gyártó művelet, Építő, Stratégia, Sablonfüggvény, Figyelő, Iterátor, Parancs, Kezelési lánc, Helyettes, Díszítő, Összetétel tervminták.
 \item \textbf{Projektmenedzsment és DevOps.} Verziókövető rendszerek, revízió, fejlesztési ágak, összeillesztés és konfliktuskezelés. VCS rendszerek generációs modelljei. Feature branching modellek (GitFlow stb.). Folytonos integráció és kiadás. Clean Code elvek.
 \end{itemize}
-\smallskip
-{\small A jegyzet alapja a TMD44-féle kidolgozás (a778c36), a 2026/2027-es tételsorhoz igazítva.\\
-\url{https://github.com/TMD44/elte-ik-pti-bsc-zarovizsga}\\
-Copyright (c) 2021 TMD44. MIT-licenc, lásd a LICENSE-TMD44.txt fájlt.}
-\clearpage
-\renewcommand{\contentsname}{Tartalom}
-\setcounter{tocdepth}{2}
+
+\begingroup\small
+\setlength{\parskip}{0pt}
+\linespread{0.95}\selectfont
+\renewcommand{\contentsname}{Feleletvázlat}
+\setcounter{tocdepth}{1}
 \tableofcontents
+\endgroup
+\vfill
+{\footnotesize Alapforrás: \href{https://github.com/TMD44/elte-ik-pti-bsc-zarovizsga/tree/a778c36}{TMD44 és közreműködői, ELTE IK záróvizsga-kidolgozások (a778c36)}.
+Copyright (c) 2021 TMD44. MIT-licenc: LICENSE-TMD44.txt. Átdolgozva a 2018-as tanterv 260515 jelű tételsorához. A túrafoglalási példák szemléltető modellek.}
 \clearpage
 
-\section{Nagy rendszerek fejlesztési fázisai, kapcsolataik}
+\section{Nagy rendszerek fejlesztési fázisai}
+A fejlesztés során ugyanazt az igényt több szinten pontosítjuk. Az egyes tevékenységek ismétlődhetnek. A dokumentációt, a minőségbiztosítást és a kockázatkezelést végig folytatjuk.
 
-\subsection{Fejlesztési fázisok}
 \begin{enumerate}
-    \item A probléma megoldásának előzménye
-
-          Egy probléma megoldása előtt meg kell vizsgálni a megvalósíthatóságát, és annak mikéntjét. Eredmény: \textit{Megvalósíthatósági tanulmány}, mely a következőkre válaszol:
-          \begin{itemize}
-              \item Erőforrások (hardver, szoftver, szakember)
-              \item Költségek
-              \item Határidő
-              \item Üzemeltetés
-          \end{itemize}
-    \item Követelmények leírása
-
-          Rendszerint iteratív módon állítjuk elő, és a prototípust használjuk a finomításra (ábra \ref{fig:kovetelmenyleiras}).
-
-          \begin{figure}[H]
-              \centering
-              \includegraphics[width=0.5\textwidth]{img/kovetelmenyleiras.png}
-              \caption{Követelményleírás elkészítésének folyamata}
-              \label{fig:kovetelmenyleiras}
-          \end{figure}
-
-          Követelmények leírásának tartalma:
-
-          \begin{itemize}
-              \item Probléma
-              \item Korlátozó tényezők (hardver, szoftver, stb.)
-              \item Elfogadható megoldás
-          \end{itemize}
-
-          Követelmények leírásának fajtái:
-
-          \begin{itemize}
-              \item Funkcionális követelmények
-
-                    A rendszer szolgáltatásainak, leképzéseinek leírása:
-                    \begin{itemize}
-                        \item Elindítás formája
-                        \item Bemenő adatok (és azok megadásának formája)
-                        \item Igénybevétel előfeltétele, korlátozások
-                        \item Szolgáltatás kezdeményezésére a válasz, eredmények
-                        \item Válasz megjelenési formája
-                        \item Bemenő adatok és válasz közti reláció
-                    \end{itemize}
-              \item Nem funkcionális követelmények
-
-                    A nem funkcionális követelményeket rendszerint három osztályba soroljuk: a termék követelményei, menedzselési követelmények, külső követelmények. Az osztályokat tovább lehet bontani (ábra \ref{fig:nemfunkckov}).
-                    \begin{figure}[H]
-                        \centering
-                        \includegraphics[width=0.5\textwidth]{img/nemfunkckov.png}
-                        \caption{Nem funkcionális követelmények osztályozása}
-                        \label{fig:nemfunkckov}
-                    \end{figure}
-          \end{itemize}
-
-    \item Követelmények elemzése és prototípus
-
-          A következőket kell megvizsgálni:
-          \begin{itemize}
-              \item Önmagában jó-e a követelmények leírása?
-                    \begin{itemize}
-                        \item Konzisztens (nincs ellentmondás)
-                        \item Komplett (teljes)
-                    \end{itemize}
-              \item Validáció vizsgálat
-
-                    (Megfelel-e a felhasználó által elképzelt problémának?)
-
-              \item Megvalósíthatósági vizsgálat
-
-                    (A követelményeknek megfelelő megoldás megvalósítható-e?)
-
-              \item Tesztelhetőségi vizsgálat
-
-                    (A követelmények úgy vannak-e megfogalmazva, hogy azok tesztelhetők?)
-
-              \item Nyíltság kritériumainak vizsgálata.
-
-                    (A követelmények nem mondanak-e ellent a módosíthatóság, a továbbfejleszthetőség
-                    követelményének?)
-          \end{itemize}
-
-          A követelmények elemzésének egyik eszköze a prototípus-készítés.
-          A prototípus magas szintű programozási környezetben létrehozott, a
-          külső viselkedés szempontjából helyes megoldása a problémának.
-    \item Programspecifikáció
-
-          A programspecifikáció a következő kérdésekre kell, hogy válaszoljon a
-          követelmények leírása alapján:
-
-          \begin{itemize}
-              \item Mik a bemenő adatok? (Forma, jelentés, megjelenés.)
-              \item Mik az eredmények? (Forma, jelentés, megjelenés.)
-              \item Mi a reláció a bemenő adatok és az eredmény adatok között?
-          \end{itemize}
-    \item Tervezés
-
-          A tervezés során a következő kérdésekre adjuk
-          meg a választ:
-          \begin{enumerate}
-              \item Statikus modell
-                    \begin{itemize}
-                        \item Rendszer szerkezete
-                        \item Programegységek, azok feladata és kapcsolata
-                    \end{itemize}
-              \item Dinamikus modell
-                    \begin{itemize}
-                        \item Hogyan oldja meg a rendszer a problémát?
-                        \item Milyen egységek működnek együtt?
-                        \item Milyen üzenetek játszódnak le?
-                        \item Rendszer és egységek állapotai
-                        \item Események (melyek hatására állapotváltás történik)
-                    \end{itemize}
-
-              \item Funkcionális modell
-                    \begin{itemize}
-                        \item Milyen adatáramlások révén valósulnak meg a szolgáltatások?
-                        \item Milyen leképezések játszanak szerepet az adatáramlásokban?
-                        \item Mik az ajánlások az implementáció számára?
-                              \begin{itemize}
-                                  \item Implementációs stratégiára vonatkozó ajánlás.
-                                  \item Programozási nyelvre vonatkozó előírás, ajánlás.
-                                  \item Tesztelési stratégiára vonatkozó ajánlás.
-                              \end{itemize}
-                    \end{itemize}
-          \end{enumerate}
-
-          A gyakorlatban két tervezési módszer terjedt el:
-          \textit{procedurális} és a \textit{objektumelvű}
-
-          (\textit{procedurális}: megvalósítandó funkciókból, műveletekből indulunk ki, és ezek alapján bontjuk fel a rendszert kisebb összetevőkre, modulokra\\
-          \textit{objektumelvű}: a rendszer funkciói helyett az
-          adatokat állítjuk a tervezés középpontjába. A rendszer által használt
-          adatok felelnek meg majd bizonyos értelemben az objektumoknak.)
-
-    \item Implementáció
-
-          Fontos szempontok:
-          \begin{itemize}
-              \item Reprezentáció (Adatok ábrázolása)
-              \item Események leképezések megvalósítása
-
-                    Algoritmusok és optimalizálások
-          \end{itemize}
-
-          Az implementáció egyik alapvető kérdése az implementációs stílus.
-          A jó programozási stílus néhány fontos eleme:
-          \begin{itemize}
-              \item absztrakció különböző szintjeinek alkalmazása
-              \item öröklődési technika használata, absztrakciós szintek hierarchikus
-                    rendszere
-              \item absztrakciós szintekre bontás osztályon belül (deklaráció + megvalósítás)
-              \item korlátolt láthatóság;
-              \item információ elrejtés (information hiding);
-              \item információ beburkolás (encapsulation).
-          \end{itemize}
-
-    \item Verifikáció, validáció
-
-          A rendszer eleget tesz-e a vele szemben támasztott elvárásoknak?
-
-          Verifikáció: a specifikációszerinti helyesség igazolása
-
-          Validáció: Minőségi előírások teljesítése (robosztusság hatékonyság, erőforrásigény)
-
-          Ennek folyamata: tesztelés, melynek szakaszai:
-          \begin{itemize}
-              \item Egységteszt
-              \item Rendszerteszt
-          \end{itemize}
-          A tesztelésnek két módja lehet:
-          \begin{itemize}
-              \item fekete doboz - Csak a maguknak a hibáknak a felderítése
-              \item fehér doboz - Hibák helyének felderítése
-          \end{itemize}
-
-    \item Rendszerkövetés és karbantartás (maintenance)
-
-          Karbantartás: Üzemebe helyezés után szükségessé váló szoftver jellegű munkák [pl.: rejtett hibák kijavítása, adaptációs munkák (új harver-, szoftverkörnyezet), továbbfejlesztési munkák]
-
-          Rendszerkövetés: a felhasználókkal való kapcsolattartás menedzsment jellegű, dokumentációs feladatai [pl.: konfigurációk nyilvántartása, verziók menedzselése, dokumentáció menedzselése]
-
-    \item Dokumentáció
-
-          Egy nagy méretű program önmagában nem tekinthető szoftverterméknek
-          dokumentáció nélkül. Egy jó dokumentáció a következőképp épül fel.
-          \begin{itemize}
-              \item Felhasználói leírás
-                    \begin{itemize}
-                        \item Feladatleírás
-                        \item Futtató környezet
-                        \item Fejlesztések, verziók
-                        \item Installálás
-                        \item Használat
-                        \item Készítők
-                    \end{itemize}
-              \item Fejlesztői leírás
-                    \begin{itemize}
-                        \item Modulok (és azok szerkezete)
-                        \item Osztályok (és azok kapcsolata)
-                        \item Rendszer dinamikus viselkedése
-                        \item Osztályok implementálása (adatszerkezetek, sablon osztályok)
-                        \item Tesztelés
-                    \end{itemize}
-          \end{itemize}
+\item \kiemel{Megvalósíthatóság és tervezés.} Kinek milyen problémáját oldjuk meg? Megbecsüljük az időt, a költséget, a szükséges szaktudást, a műszaki és üzemeltetési kockázatokat. Az eredmény döntés a projekt hatóköréről.
+\item \kiemel{Követelmények feltárása.} A szervező a túlfoglalást akarja elkerülni. Interjúval és prototípussal tisztázzuk, meddig foglal helyet egy függő jelentkezés. A követelmény legyen érthető, ellentmondásmentes, megvalósítható és ellenőrizhető.
+\item \kiemel{Specifikáció.} Rögzítjük a bemeneteket, az előfeltételeket, a várt eredményt és a hibás eseteket. Egy szabad helyre érkező két, egyébként érvényes kérésből pontosan egyet igazolunk vissza, ha közben nincs más módosítás vagy rendszerhiba.
+\item \kiemel{Tervezés.} Az architektúra kijelöli a komponenseket és határaikat. A részletes terv megadja az osztályokat, felelősségeket, interfészeket és algoritmusokat. A statikus modell a kapcsolatokat, a dinamikus az együttműködést mutatja. Az utolsó hely ellenőrzése és lekötése atomi művelet.
+\item \kiemel{Megvalósítás és integráció.} A szerződésekhez kód és automatizált teszt készül. A komponenseket fokozatosan illesztjük össze. A forráskódot és a környezet leírását verziózzuk.
+\item \kiemel{Ellenőrzés és átadás.} A csapat vizsgálja a specifikáció teljesítését, a szervező valós helyzetben próbálja ki a folyamatot. A hibák visszavezethetnek a követelményhez vagy a tervhez is.
+\item \kiemel{Üzemeltetés és karbantartás.} A kiadás után mérjük a működést. Javító munka egy hiba megszüntetése, adaptív egy külső API változásának követése, továbbfejlesztő a várólista, megelőző a nehezen karbantartható kód átszervezése.
 \end{enumerate}
 
-\subsection{Fejlesztési fázisok kapcsolatai}
+\proba{Mi különbözteti meg a funkcionális és a minőségi követelményt?}{A rendszer küldjön visszaigazolást a sikeres foglalásról. Ez funkció. Példa mérhető teljesítménykövetelményre, hogy a kérések legalább 95 százaléka két másodpercen belül választ kapjon adott tesztkörnyezetben, másodpercenként száz kérés mellett.}
 
-A fejlesztési fázisok leírására többféle modellt használhatunk
-\begin{enumerate}
-    \item Vízesés modell
+\clearpage
+\section{Klasszikus modellek és ellenőrzés}
+\kiemel{Vízesés.} A követelmények, a tervezés, a megvalósítás és az ellenőrzés egymásra épülő fázisok. A dokumentált átadási pontok segítik a tervezést. Egy későn felismert téves igény több már lezárt fázis eredményét érvénytelenítheti. Stabil követelmények mellett kisebb ez a kockázat.
 
-          Az egyes fázisok egymást követik, a
-          módosítások a futtatási eredmények ismeretében történnek. Egy bizonyos
-          fázisban elvégzett módosítás az összes rákövetkező fázist is érinti.
+\kiemel{Boehm spirálmodellje.} Minden fordulóban meghatározzuk a célokat, alternatívákat és korlátokat, elemezzük és csökkentjük a kockázatot, elkészítjük és ellenőrizzük a következő változatot, majd megtervezzük a folytatást. A kockázat határozza meg, mit próbálunk ki először. Ha a párhuzamosság bizonytalan, először a foglalási műveletet prototipizáljuk. Az elemzés szakértelmet és időt igényel.
+\begin{center}
+\includegraphics[height=3.5cm]{img/spiral.png}\\
+{\small Boehm kockázatvezérelt spirálmodellje}
+\end{center}
+\kiemel{V-modell.} A bal oldali tervezési szintekhez már a megvalósítás előtt vizsgálatokat tervezünk. Alul az implementáció, a jobb oldalon az egyre nagyobb egységek vizsgálata áll.
+\begin{center}
+\begin{tikzpicture}
+\foreach \x/\y/\a/\b in {0/0/Felhasználói igény/Átvételi teszt,1/-.8/Rendszerkövetelmények/Rendszerteszt,2/-1.6/Architektúra/Integrációs teszt,3/-2.4/Részletes modulterv/Egységteszt}{
+\node[lab] (a) at (\x,\y) {\a};
+\node[lab] (b) at (12-\x,\y) {\b};
+\draw[dashed,accent] (a)--(b);}
+\node[box] at (6,-3.3) {Implementáció};
+\end{tikzpicture}
+\end{center}
+Egységteszt vizsgálja a férőhelyszámítást. Integrációs teszt indít két adatbázis-műveletet. Rendszerteszt vizsgálja a teljes kétklienses folyamatot. Az átvételi teszten a szervező ellenőrzi a névsort.
 
-          \begin{figure}[H]
-              \centering
-              \includegraphics[width=0.5\textwidth]{img/vizeses.png}
-              \caption{Vízesés modell}
-              \label{fig:vizeses}
-          \end{figure}
+\kiemel{Teszttervezés.} Feketedobozos tesztnél a specifikáció alapján választunk bemenetet, például a kapacitás határán. Fehérdobozos tesztnél a belső szerkezetből indulunk ki, például lefuttatjuk az ütközést kezelő ágat is. Mindkét technika több tesztszinten alkalmazható. A hiba okának felderítése a hibakeresés feladata.
 
-          Hárányai:
-          \begin{itemize}
-              \item Új szolgáltatás minden fázison módosítást igényel
-              \item Validáció az egész életciklus megismétlését követelheti meg
-          \end{itemize}
-    \item Evolúciós modell
+\proba{Lehet egy rendszer helyes a specifikáció szerint, mégis alkalmatlan?}{Igen. A verifikáció az előírt követelmények teljesülését vizsgálja. A validáció a tényleges felhasználási célt ellenőrzi. Az egyéni foglalás hibátlanul működhet, miközben a szervező családokat is együtt akar regisztrálni.}
 
-          A megoldást közelítő verzióinak, prototípusainak sorozatát
-          állítjuk egymás után elő, és így haladunk lépésenként egészen a végleges
-          megoldásig. Ennek során egy verzió elkészítésekor a specifikáció, a fejlesztés és a validáció párhuzamosan történik.
+\clearpage
+\section{Agilis módszerek és visszacsatolás}
+Az iteratív fejlesztés ismételt lépésekkel finomítja a megoldást. Az inkrementális fejlesztés működő részekkel bővíti azt. Például először elkészül az egyéni foglalás, majd a lemondás és a várólista. A szervező minden lépés után kipróbálhatja az eredményt.
 
-          \begin{figure}[H]
-              \centering
-              \includegraphics[width=0.5\textwidth]{img/evolucios.png}
-              \caption{Evolúciós modell}
-              \label{fig:evolucios}
-          \end{figure}
+\subsection{Scrum}
+A Product Owner a termék értékéért és a Product Backlog eredményes kezeléséért felel. A fejlesztők (Developers) tervezik és végzik a munkát, és betartják a minőségi feltételeket. A Scrum Master segíti a Scrum alkalmazását és a csapat eredményességét.
 
-          Hárányai:
-          \begin{itemize}
-              \item Nehéz a projekt áttekintése
-              \item A gyors fejlesztés rendszerint a dokumentáltság rovására megy.
-          \end{itemize}
-    \item Boehm-féle spirális modell
+A legfeljebb egy hónapos Sprint magában foglalja a tervezést, a napi egyeztetéseket, a munkát, az eredmény áttekintését és a visszatekintést. A Sprint Planning során eldöntik, miért értékes a sprint, mit választanak ki, és hogyan készül el. A 15 perces Daily Scrum során a fejlesztők a sprintcél felé haladást vizsgálják és módosítják a tervet. A Sprint Review az érintettekkel közös munka az eredményről és a következő lépésekről. A Retrospective a működés javításáról szól.
 
-          Ez a modell egy iterációs modell. Az iteráció a spirális egy
-          fázisával modellezhető, amely négy szakaszra bontható:
-          \begin{enumerate}
-              \item Célok, utak, alternatívák, korlátozások definiálása
-              \item Kockázatelemzés, stratégia kidolgozás
-              \item Feladat megoldása, validáció
-              \item Következő iteráció megtervezése
-          \end{enumerate}
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+Munkaanyag & Kapcsolódó vállalás & Példa\\\midrule
+Product Backlog & Product Goal & Önkiszolgáló túraszervezés.\\
+Sprint Backlog & Sprint Goal & A résztvevő lemondhatja a foglalást.\\
+Increment & Definition of Done & Használható változat az előírt tesztekkel és ellenőrzésekkel.\\\bottomrule
+\end{tabularx}
 
-          \begin{figure}[H]
-              \centering
-              \includegraphics[width=0.4\textwidth]{img/spiral.png}
-              \caption{Evolúciós modell}
-              \label{fig:spiral}
-          \end{figure}
+\subsection{Kanban és XP}
+\kiemel{Kanban.} Láthatóvá tesszük a munka állapotát és az átlépési szabályokat. Egy értékelési oszlopban például legfeljebb két feladat lehet folyamatban. Ha ez a WIP-korlát betelt, új feladat megkezdése helyett az ellenőrzést segítjük. Mérjük a megkezdéstől a befejezésig tartó ciklusidőt és az időegységenként elkészült feladatok számát. A korlát célja a torlódás felismerése és az áramlás javítása.
 
-          Hárányai:
-          \begin{itemize}
-              \item A modell alkalmazása általában munkaigényes, bonyolult feladat.
-              \item A projekt kidolgozásához szükséges szakembereket nem könnyű
-                    gazdaságosan foglalkoztatni.
-          \end{itemize}
-\end{enumerate}
+\kiemel{Extreme Programming.} Tesztvezérelt fejlesztésnél először olyan tesztet írunk, amelyben a második lemondás tévesen ismét felszabadít egy helyet. A teszt hibát jelez. Minimális módosítással teljesítjük az elvárást, majd változatlan viselkedés mellett javítjuk a szerkezetet. A páros programozás, a közös kódtulajdon és a gyakori integráció lerövidíti a visszacsatolást.
 
-\subsection{V-modell és agilis megközelítések}
-A \textbf{V-modell} bal ágán a követelményektől a részletes tervig haladunk, alul az implementáció áll. A jobb ágon az egyes tervekhez rendelt tesztek következnek. A modul tervét egységteszt, az architektúrát integrációs teszt, a rendszerkövetelményeket rendszerteszt, a felhasználói igényt átvételi teszt ellenőrzi. A teszteket már a megfelelő bal oldali lépésben megtervezzük.
+\proba{Kizárják egymást ezek a módszerek?}{Egy Scrum-csapat Kanban segítségével korlátozhatja a folyamatban lévő munkát, és az XP tesztvezérelt fejlesztésével valósíthatja meg a feladatokat.}
 
-\textbf{Példa.} A túra utolsó helyét csak egy jelentkező kaphatja meg. Egységteszt ellenőrzi a kapacitásszámítást, integrációs teszt két párhuzamos adatbázis-műveletet, rendszerteszt a két kliens válaszát. Az átvételkor a szervező ellenőrzi, hogy pontosan egy új résztvevő szerepel a listán.
-
-\begin{description}
-\item[Scrum.] Legfeljebb egy hónapos sprintekben készül használható terméknövekmény. A Product Owner a termék értékéért és a Product Backlog kezeléséért felel. A fejlesztők tervezik és végzik a munkát a közös készültségi feltételek szerint. A Scrum Master a keretrendszer alkalmazását segíti. A tervezéskor sprintcélt választanak, naponta ellenőrzik a haladást, a bemutatón az érdekeltekkel értékelik az eredményt, a visszatekintésen a munkamódot javítják.
-\item[Kanban.] A táblán láthatóvá tesszük a munkafolyamatot. A folyamatban lévő munka korlátja (WIP) segít feltárni a torlódásokat. Ha a tesztelés oszlopa megtelt, az új munka megkezdése helyett a tesztelést segítjük. A ciklusidő és az időegység alatt elkészült feladatok száma mérhető.
-\item[XP.] Az Extreme Programming rövid visszacsatolást adó mérnöki gyakorlatokat kapcsol össze. Tesztvezérelt fejlesztéskor előbb egy hibázó tesztet írunk, majd a legkisebb működő megoldást, végül javítjuk a kód szerkezetét. Ezt páros programozás, közös kódtulajdon és gyakori integráció támogatja.
-\end{description}
-A három megközelítés együtt is alkalmazható. Egy Scrum-csapat korlátozhatja a párhuzamos feladatokat, és használhatja az XP tesztelési gyakorlatait.
-
+\clearpage
 \section{SOLID tervezési elvek}
-Az objektumorientált programozásban a SOLID egy mozaikszó, amely az öt tervezési alapelv (Single responsibility principle, Open/closed principle, Liskov substitution principle, Interface segregation principle, Dependency inversion principle) kezdőbetűjéből áll, és célja, hogy a szoftvertervezést még érthetőbbé, rugalmasabbá és karbantarthatóbbá tegye. A SOLID-nak semmi köze a felelősségek hozzárendelésének általános mintáihoz (General Responsibility Assignment Software Patterns, GRASP). A S.O.L.I.D. alapelvek szülőatyja Robert Cecil Martin amerikai mérnök informatikus és tanácsadó, aki nem csak a ``tiszta kód mozgalom'' vezérszónoka, hanem többek között az Agile Manifesto egyik eredeti megfogalmazója is. Ezek az alapelvek adják a magját az agilis szoftverfejlesztésnek vagy adaptív szoftverfejlesztésnek. Az elméletét Martin Design Principles and Design Patterns című könyvében mutatta be, de mint mozaikszó csak később Michael Feathers révén terjedt el.
-
-\begin{itemize}
-    \item {\textbf {Egyetlen felelősség elve - Single Responsibility Principle}} Egy osztály vagy modul egy, és csak egy felelősséggel rendelkezzen (azaz: egy oka legyen a változásra).
-    \item {\textbf {Nyílt/zárt elv - Open/Closed Principle}} Egy osztály vagy modul legyen nyílt a kiterjesztésre, de zárt a módosításra.
-    \item {\textbf {Liskov helyettesítési elv - Liskov substitution principle}} Minden osztály legyen helyettesíthető a leszármazott osztályával anélkül, hogy a program helyes működése megváltozna.
-    \item {\textbf {Interfész elválasztási elv - Interface segregation principle}} Az interfészek (kapcsolódási felületek) szétválasztásának elve: egyetlen kliens se legyen rákényszerítve arra, hogy olyan eljárásoktól függjön, amelyeket nem is használ.
-    \item {\textbf {Függőség megfordítási elv - Dependency inversion principle}} A magas szintű modulok ne függjenek az alacsony szintű moduloktól. Mindkettő absztrakcióktól függjön.
-\end{itemize}
-
-\section{Architekturális minták (MV, MVC stb.)}
-\subsection{MV és MVVM}
-Az \textbf{MV} (Model--View) felosztásban a modell tárolja az üzleti állapotot és érvényesíti a szabályokat. A nézet megjeleníti az adatokat. Egy túra szabad helyeinek számát ugyanabból a modellből lista és térkép is mutathatja. A modell változásáról például a Figyelő mintával értesülhetnek.
-
-Az \textbf{MVVM} (Model--View--ViewModel) köztes rétege a nézet számára közvetlenül használható állapotot és parancsokat kínál. A nézet adatkötéssel kapcsolódik ezekhez. A nézetmodell például a szabad helyek számából képezi a foglalás gomb engedélyezett állapotát. A gomb a foglalási parancsot indítja. Változáskor a nézetmodell értesíti a nézetet. A jogosultságot és a szabad kapacitást a modellnek is ellenőriznie kell. A nézetmodell felület nélkül tesztelhető, viszont az összetett adatkötések hibáit nehezebb követni.
-
-Az MVC-ben a vezérlő értelmezi a bemenetet és kezdeményezi a modell műveleteit. Az MVVM-ben a nézet kötéseken keresztül figyeli a nézetmodell állapotát és hívja parancsait. 
-
-\subsection{MVC}
-A modell-nézet-vezérlő (MNV) (angolul model-view-controller) a szoftvertervezésben használatos programtervezési minta. Összetett, sok adatot a felhasználó elé táró számítógépes alkalmazásokban gyakori fejlesztői kívánalom az adathoz (modell) és a felhasználói felülethez (nézet) tartozó dolgok szétválasztása, hogy a felhasználói felület ne befolyásolja az adatkezelést, és az adatok átszervezhetők legyenek a felhasználói felület változtatása nélkül. A modell-nézet-vezérlő ezt úgy éri el, hogy elkülöníti az adatok elérését és az üzleti logikát az adatok megjelenítésétől és a felhasználói interakciótól egy közbülső összetevő, a vezérlő bevezetésével.
-
-Hagyományosan asztali felhasználói felületekhez használt, de manapság már webalkalmazásokhoz is népszerűvé vált. Népszerű programozási nyelvek mint a JavaScript, Python, Ruby, PHP, Java már külön telepítés szükségessége nélkül rendelkeznek MNV keretrendszerekkel web- és mobilalkalmazások fejlesztésére.
-
-Gyakori egy alkalmazás több rétegre való felbontása: megjelenítés (felhasználói felület), tartománylogika és adatelérés. Az MNV-ben a megjelenítés tovább bomlik nézetre és vezérlőre. Az MNV sokkal inkább meghatározza egy alkalmazás szerkezetét, mint az egy programtervezési mintára jellemző.
+A példában egyetlen foglalási osztály ellenőrzi a férőhelyet, számítja az árat, állítja össze a HTML-levelet és küldi el. Nézzük meg, milyen változások okoznának nehézséget.
 \begin{description}
-    \item[Modell (Model)] \hfill \\
-        Az alkalmazás által kezelt információk tartomány-specifikus ábrázolása. A tartománylogika jelentést ad a puszta adatnak (pl. kiszámolja, hogy a mai nap a felhasználó születésnapja-e, vagy az összeget, adókat és szállítási költségeket egy vásárlói kosár elemeihez).
+\item[S -- Egyetlen felelősség.] Az egy okból változó részeket tartsuk együtt. A szervező foglalási szabálya és a marketing által kért levélsablon egymástól függetlenül változhat. Az üzenet formázása külön felelősség. Egy osztálynak ettől még több művelete lehet.
+\item[O -- Nyílt/zárt elv.] A várható változási irányban bővíthessünk a stabil kód módosítása nélkül. A foglalási folyamat árazási stratégiát használhat. Egy új diákár új stratégia, így a már kipróbált folyamat változatlan marad. A megfelelő stratégiát valahol továbbra is ki kell választani.
+\item[L -- Liskov-féle helyettesíthetőség.] Az altípus őrizze meg a kliens által elvárható szerződést. Nem erősítheti az előfeltételt, nem gyengítheti az utófeltételt, és az invariánsokat fenn kell tartania. Ha minden érvényes foglalás lemondható, egy altípus nem követelhet ehhez prémium tagságot. A puszta aláírásegyezés kevés.
+\item[I -- Interfészek szétválasztása.] A kliens csak a használt műveletektől függjön. Egy térkép a férőhelyek lekérdezését igényli. Ne kelljen az adminisztratív törlési felülethez is kapcsolódnia.
+\item[D -- Függőségmegfordítás.] A magas szintű foglalási szabály és az alacsony szintű levelező egyaránt absztrakciótól függjön. Az üzleti oldal határozza meg az értesítés szerződését, a külső adapter ezt valósítja meg. Az absztrakciót ne terheljék a konkrét szolgáltató részletei.
+\end{description}
+\begin{lstlisting}
+interface INotifier { void Send(string message); }
+sealed class Confirmation(INotifier notifier)
+{
+    public void OnConfirmed(string id) =>
+        notifier.Send("Confirmed: " + id);
+}
+\end{lstlisting}
+A tesztben memóriába író értesítőt adhatunk át, és ellenőrizhetjük a kapott üzenetet. A külső levelező működését külön integrációs teszt vizsgálja.
 
-        Sok alkalmazás használ állandó tároló eljárásokat (mint mondjuk egy adatbázis) adatok tárolásához. Az MNV nem említi külön az adatelérési réteget, mert ezt beleérti a modellbe.
-    \item[Nézet (View)] \hfill \\
-        Megjeleníti a modellt egy megfelelő alakban, mely alkalmas a felhasználói interakcióra, jellemzően egy felhasználói felületi elem képében. Különböző célokra különböző nézetek létezhetnek ugyanahhoz a modellhez.
-    \item[Vezérlő (Controller)] \hfill \\
-        Az eseményeket, jellemzően felhasználói műveleteket dolgozza fel és válaszol rájuk, illetve a modellben történő változásokat is kiválthat.[8]
+\proba{Ugyanaz a DIP és a DI?}{A DIP a függések irányára vonatkozó elv. A dependency injection az együttműködő objektumok kívülről történő átadásának technikája. Ha a konstruktor konkrét levelezőosztályt kér, van injektálás, de megmarad a konkrét típustól való függés.}
+
+\clearpage
+\section{MV, MVC és MVVM}
+A \kiemel{modell} a tartomány állapotát és műveleteit képviseli. A \kiemel{nézet} a felhasználó számára megjeleníthető formába rendezi az információt. A foglalás üzleti feltételeit a felület megkerülésével érkező kérésre is érvényesíteni kell.
+
+\subsection{Model--View}
+Ugyanannak a túrának a szabad helyeit megjelenítheti egy lista és egy térkép. A két nézet közös modellből olvas. Frissítés történhet új lekérdezéssel vagy a Figyelő mintával. Az MV alapfelosztás a bemenetek részletes kezeléséről még nem dönt.
+
+\subsection{Model--View--Controller}
+A vezérlő értelmezi a bemenetet, kezdeményezi a műveletet és kiválasztja a választ. Egy szerveroldali webes megoldásban a foglalási kérés a vezérlőhöz érkezik. A szolgáltatás és a modell elvégzi az üzleti ellenőrzést, a kiválasztott nézet a kapott adatokból HTML-t készít.
+\begin{center}
+\begin{tikzpicture}
+\node[box] (a) at (0,0) {Kliens};
+\node[box] (b) at (5,0) {Vezérlő};
+\node[box] (c) at (10,0) {Modell};
+\node[box] (d) at (5,-1.7) {Nézet};
+\draw[->] (a)--node[lab,above]{kérés}(b);
+\draw[->] (b)--node[lab,above]{foglalás}(c);
+\draw[->] (b)--node[lab,right]{adatok és nézetválasztás}(d);
+\draw[->] (d)-|node[lab,pos=.3]{HTML-válasz}(a);
+\end{tikzpicture}
+\end{center}
+A webes változatban a modell nem feltétlenül ismeri a nézetet. Klasszikus asztali MVC-ben a nézet közvetlenül figyelheti a modellt is. Az adattárolás külön rétegbe kerülhet.
+
+\subsection{Model--View--ViewModel}
+A nézetmodell megjelenítési állapotot és parancsokat kínál. A nézet adatkötéssel kapcsolódik hozzá. A \texttt{CanBook} érték a gomb engedélyezettségét vezérli. A \texttt{BookCommand} a felhasználói műveletet indítja. A nézetmodell változásjelzéssel értesíti a felületet az új állapotról.
+\begin{center}
+\begin{tikzpicture}
+\node[box] (a) at (0,0) {Nézet};
+\node[box] (b) at (5,0) {Nézetmodell};
+\node[box] (c) at (10,0) {Modell};
+\draw[<->] (a)--node[lab,above]{kötés, parancs}(b);
+\draw[->] (b)--node[lab,above]{művelet}(c);
+\end{tikzpicture}
+\end{center}
+\proba{Hol tesztelnéd a foglalás gombot?}{A nézetmodellen ellenőrizném az engedélyezettséget. A tényleges kötést felületi teszttel vizsgálnám. Az utolsó hely egyidejű lefoglalása külön integrációs eset. A gomb letiltása csak az adott kliensre hat.}
+
+\clearpage
+\section{Tervezési minták és alkalmazási döntések}
+A tervezési minta egy adott környezetben ismétlődő probléma bevált megoldási szerkezetét írja le. Nevet ad a problémának, kijelöli a résztvevők felelősségét és együttműködését, valamint a következményeket. A konkrét osztályokat a feladathoz igazítjuk. Az architekturális minta tágabb szerkezeti döntést rögzít, egy tervezési minta gyakran néhány objektum kapcsolatát rendezi.
+
+\begin{description}
+\item[Létrehozási minták] A létrehozás módját és a konkrét típust választják le a használatról. Egyke, Gyártó művelet, Építő.
+\item[Szerkezeti minták] Objektumokból nagyobb egységeket szerveznek. Helyettes, Díszítő, Összetétel.
+\item[Viselkedési minták] Az algoritmusok, felelősségek és üzenetek elosztását írják le. Stratégia, Sablonfüggvény, Figyelő, Iterátor, Parancs, Kezelési lánc.
 \end{description}
 
-Az MNV gyakran látható webalkalmazásokban, ahol a nézet az aktuális HTML oldal, a vezérlő pedig a kód, ami összegyűjti a dinamikus adatokat és létrehozza a HTML-ben a tartalmat. Végül a modellt a tartalom képviseli, ami általában adatbázisban vagy XML állományokban van tárolva.
+\subsection{Hasonló szerkezet, eltérő cél}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Probléma & A döntést meghatározó kérdés\\\midrule
+Gyártó művelet vagy Építő & Egyetlen létrehozási pontot írunk felül, vagy több lépésben áll össze az eredmény?\\
+Helyettes vagy Díszítő & Az elérést szabályozzuk, vagy új viselkedést illesztünk a meglévő köré?\\
+Stratégia vagy Sablonfüggvény & Futáskor választott objektum adja az algoritmust, vagy az ős rögzíti a műveletek sorrendjét?\\
+Figyelő vagy Kezelési lánc & Több feliratkozót értesítünk, vagy egymás után keresünk illetékes kezelőt?\\
+Parancs vagy Stratégia & Egy konkrét kérést tárolunk későbbi végrehajtáshoz, vagy a megoldás módját cseréljük?\\\bottomrule
+\end{tabularx}
 
-Habár az MNV-nek sok értelmezése létezik, a vezérlés menete általánosságban a következőképp működik:[9]
-\begin{itemize}
-    \item A felhasználó valamilyen hatást gyakorol a felhasználói felületre (pl. megnyom egy gombot).
-    \item A vezérlő átveszi a bejövő eseményt a felhasználói felülettől, gyakran egy bejegyzett eseménykezelő vagy visszahívás útján.
-    \item A vezérlő kapcsolatot teremt a modellel, esetleg frissíti azt a felhasználó tevékenységének megfelelő módon (pl. a vezérlő frissíti a felhasználó kosarát). Az összetett vezérlőket gyakran alakítják ki az utasítás mintának megfelelően, a műveletek egységbezárásáért és a bővítés egyszerűsítéséért.
-    \item A nézet (közvetve) a modell alapján megfelelő felhasználói felületet hoz létre (pl. a nézet hozza létre a kosár tartalmát felsoroló képernyőt). A nézet a modellből nyeri az adatait. A modellnek nincs közvetlen tudomása a nézetről.
-    \item A felhasználói felület újabb eseményre vár, mely az elejéről kezdi a kört.
-\end{itemize}
+\subsection{Az ábrák és kódok olvasása}
+Az osztálydiagramok a minta szempontjából fontos attribútumokat és műveleteket emelik ki. A dőlt osztálynév absztrakt típust jelöl. A háromszögű nyíl folytonos vonallal az ősre, szaggatott vonallal a megvalósított interfészre mutat. A feliratos nyilak a használatot, a társolt objektumot vagy a hívás irányát szemléltetik. A mintákhoz C\# 12-es példák tartoznak. Az értesítőkben a konzolos kiírás szemlélteti a küldést. A \texttt{System}, \texttt{System.Collections.Generic} és \texttt{System.Linq} névterek használatát feltételezzük. Az adatok érvényesek, ha a példa nem foglalkozik külön ellenőrzéssel.
 
-A modell és a nézet kettéválasztásával az MNV csökkenti a szerkezeti bonyolultságot, és megnöveli a rugalmasságot és a felhasználhatóságot.
+\proba{Mikor hagynád el a mintát?}{Ha az egyetlen, stabil viselkedést egy rövid függvény kifejezi, a várható változás nélkül bevezetett osztályhierarchia megdrágíthatja a megértést és a módosítást.}
 
-\begin{description}
-    \item[Szolgáltatás (Service)] \hfill \\
-        A vezérlő és a modell közötti réteg. A modelltől kér le adatokat és a vezérlőnek adja azt. Ennek a rétegnek a segítségével az adat tárolás (modell), adat lekérés (szolgáltatás) és a adat kezelés (vezérlő) elkülöníthetőek egymástól. Mivel ez a réteg nem része az eredeti MNV mintának, ezért használata nem kötelező.
-\end{description}
+\clearpage
+\subsection{Egyke (Singleton)}
+\kiemel{Létrehozási minta.} Egy folyamatban közösen használt, változatlan beállításokat egyetlen példányhoz kötünk. A privát konstruktor korlátozza a példányosítást, a típus közös elérési pontot kínál.
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize\sffamily]
+\umlclass{a}{0}{0}{Kliens}{\strut}{+ oldalméret() : int}
+\umlclass{b}{8.6}{0}{Settings}{+ PageSize : int\newline \underline{+ Instance : Settings}}{- Settings()}
+\draw[dashed,-{Straight Barb}] (a)--node[lab,above]{használ}(b);
+\end{tikzpicture}
+\end{center}
+\proba{Mit biztosít a privát konstruktor?}{A kliens nem készíthet közvetlenül példányt. A statikus Instance tulajdonság ugyanazt az objektumot adja vissza. A példányon tárolt adatok módosíthatósága külön kérdés.}
+\begin{lstlisting}
+sealed class Settings {
+    private Settings() { }
+    public static Settings Instance { get; } = new Settings();
+    public int PageSize => 20;
+}
+\end{lstlisting}
+A statikus inicializálás gondoskodik a példány egyszeri létrehozásáról. A megosztott módosítható állapot külön szinkronizálást igényelne. A globális hozzáférés rejtett függést okozhat.
 
-\begin{description}
-    \item[Előnyök:] \hfill
-        \begin{itemize}
-            \item Egyidejű fejlesztés – Több fejlesztő tud egyszerre külön a modellen, vezérlőn és a nézeteken dolgozni.
-            \item Magas szintű összetartás – MNV segítségével az összetartozó funkciók egy vezérlőben csoportosíthatóak. Egy bizonyos modell nézetei is csoportosíthatóak.
-            \item Függetlenség – MNV mintában az elemek alapvetően nagy részben függetlenek egymástól
-            \item Könnyen változtatható – Mivel a felelősségek szét vannak választva a jövőbeli fejlesztések könnyebbek lesznek
-            \item Több nézet egy modellhez – Modelleknek több nézetük is lehet
-            \item Tesztelhetőség - mivel a felelősségek tisztán szét vannak választva, a külön elemek könnyebben tesztelhetőek egymástól függetlenül
-        \end{itemize}
-    \item[Hátrányok:] \hfill \\
-        A MNV hátrányait általában a szükséges extra kódból adódnak.
-        \begin{itemize}
-            \item Kód olvashatósága – A keretrendszer új rétegeket add a kódhoz ami megnöveli a bonyolultságát
-            \item Sok boilerplate kód – Mivel a programkód 3 részre bomlik a ebből az egyik fogja a legtöbb munkát végezni a másik kettő pedig az MNV minta kielégítése miatt létezik.'
-            \item Nehezebben tanulható – A fejlesztőnek több különböző technológiát is ismernie kell a MNV használatához.
-        \end{itemize}
-\end{description}
+\clearpage
+\subsection{Gyártó művelet (Factory Method)}
+\kiemel{Létrehozási minta.} Az exportálás sorrendje közös, a dokumentum konkrét típusát a leszármazott választja ki. A gyártó egy felülírható műveletben állítja elő az absztrakt terméket.
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize\sffamily]
+\umlclass{a}{0}{0}{\textit{Export}}{\strut}{+ Run() : string\newline \# Create() : IDocument}
+\umlclass{b}{8.6}{0}{«interface» IDocument}{\strut}{+ Render() : string}
+\umlclass{c}{0}{-3.8}{CsvExport}{\strut}{\# Create() : IDocument}
+\umlclass{d}{8.6}{-3.8}{Csv}{\strut}{+ Render() : string}
+\draw[-{Triangle[open,length=3mm]}] (c)--(a);
+\draw[dashed,-{Triangle[open,length=3mm]}] (d)--(b);
+\draw[dashed,-{Straight Barb}] (a)--node[lab,above]{eredménytípus}(b);
+\draw[dashed,-{Straight Barb}] (c)--node[lab,above]{«create»}(d);
+\end{tikzpicture}
+\end{center}
+\proba{Ki választja ki a konkrét terméket?}{Az Export.Run az absztrakt Create műveletet hívja. Dinamikus kötés révén a CsvExport.Create készíti el a Csv példányt. A Run csak az IDocument felületét ismeri.}
+\begin{lstlisting}
+interface IDocument { string Render(); }
+record Csv() : IDocument { public string Render() => "id,name"; }
+abstract class Export {
+    protected abstract IDocument Create();
+    public string Run() => Create().Render();
+}
+class CsvExport : Export {
+    protected override IDocument Create() => new Csv();
+}
+\end{lstlisting}
+Új formátumhoz új gyártó adható. Az osztályok száma nő. Az Építő ezzel szemben egy összetett termék összeállításának lépéseit kezeli.
 
-\section{A tervezési minták szerepe és osztályozása}
-Az informatikában a programtervezési mintának (angolul Software Design Patterns) nevezik a gyakran előforduló programozási feladatokra adható általános, újrafelhasználható megoldásokat. Egy programtervezési minta rendszerint egymással együttműködő objektumok és osztályok leírása.
+\clearpage
+\subsection{Építő (Builder)}
+\kiemel{Létrehozási minta.} A kliens megállókból állít össze útitervet. Az építő elkülöníti a részeredményt a kész terméktől. A lépések sorrendjét külön irányító is rögzítheti.
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize\sffamily]
+\umlclass{a}{0}{0}{Kliens}{\strut}{+ útitervetKészít() : Plan}
+\umlclass{b}{8.6}{0}{PlanBuilder}{- stops : List<string>}{+ Add(s : string) : PlanBuilder\newline + Build() : Plan}
+\umlclass{d}{8.6}{-3.8}{Plan}{+ Stops : string[]}{\strut}
+\draw[dashed,-{Straight Barb}] (a)--node[lab,above]{használ}(b);
+\draw[dashed,-{Straight Barb}] (b)--node[lab,right]{«create»}(d);
+\end{tikzpicture}
+\end{center}
+\proba{Mitől különbözik egy hosszú konstruktortól?}{A kliens lépésekben adja meg a megállókat. Az építő a Build hívásnál validálja a közös feltételeket, és a hiányos tervet nem adja át a kliensnek.}
+\begin{lstlisting}
+record Plan(string[] Stops);
+class PlanBuilder {
+    readonly List<string> stops = new();
+    public PlanBuilder Add(string s) { stops.Add(s); return this; }
+    public Plan Build() => stops.Count > 0
+        ? new Plan(stops.ToArray())
+        : throw new InvalidOperationException();
+}
+\end{lstlisting}
+A kész tervhez másolat kerül, így a következő lépés nem módosítja a korábbi eredményt. Egy egyszerű értékobjektum esetén egy konstruktor is elég lehet.
 
-A tervminták nem nyújtanak kész tervet, amit közvetlenül le lehet kódolni, habár vannak hozzájuk példakódok, amiket azonban meg kell tölteni az adott helyzetre alkalmas kóddal. Céljuk az, hogy leírást vagy sablont nyújtsanak. Segítik formalizálni a megoldást.
+\clearpage
+\subsection{Helyettes (Proxy)}
+\kiemel{Szerkezeti minta.} A kliens ugyanazt a felületet használja, mint a valódi objektumnál. A helyettes szabályozza a hozzáférést. A virtuális helyettes csak igény esetén tölti be a térképet.
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize\sffamily]
+\umlclass{a}{0}{0}{Kliens}{\strut}{+ megjelenít()}
+\umlclass{b}{8.6}{0}{«interface» IMap}{\strut}{+ Draw() : string}
+\umlclass{c}{0}{-3.8}{LazyMap}{- data : Lazy<IMap>}{+ Draw() : string}
+\umlclass{d}{8.6}{-3.8}{MapData}{\strut}{+ Draw() : string}
+\draw[dashed,-{Straight Barb}] (a)--node[lab,above]{használ}(b);
+\draw[dashed,-{Triangle[open,length=3mm]}] (c)--(b);
+\draw[dashed,-{Triangle[open,length=3mm]}] (d)--(b);
+\draw[dashed,-{Straight Barb}] (c)--node[lab,above]{«create»}(d);
+\end{tikzpicture}
+\end{center}
+\proba{Mikor történik a drága művelet?}{A kliens IMap típust lát. A LazyMap első rajzoláskor hozza létre a MapData példányt. A későbbi kérések már a tárolt példánynak delegálnak.}
+\begin{lstlisting}
+interface IMap { string Draw(); }
+class MapData : IMap { public string Draw() => "Map"; }
+class LazyMap : IMap {
+    readonly Lazy<IMap> data = new(() => new MapData());
+    public string Draw() => data.Value.Draw();
+}
+\end{lstlisting}
+A kezdeti költség csökken, az első használat lassabb. Hozzáférés-ellenőrző vagy távoli helyettes is létezik. A Díszítő célja új felelősség hozzáadása.
 
-A minták rendszerint osztályok és objektumok közötti kapcsolatokat mutatnak, de nem specifikálják konkrétan a végleges osztályokat vagy objektumokat. A modellek absztrakt osztályai helyett egyes esetekben interfészek is használhatók, habár azokat maga a tervminta nem mutatja. Egyes nyelvek beépítetten tartalmaznak tervmintákat. A tervminták tekinthetők a strukturált programozás egyik szintjének a paradigma és az algoritmus között.
+\clearpage
+\subsection{Díszítő (Decorator)}
+\kiemel{Szerkezeti minta.} A komponens és a díszítő közös interfésze lehetővé teszi, hogy egymásba csomagoljuk őket. A naplózó az eredeti küldőnek delegálja a küldést.
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize\sffamily]
+\umlclass{a}{0}{0}{Kliens}{\strut}{+ visszaigazol()}
+\umlclass{b}{8.6}{0}{«interface» ISender}{\strut}{+ Send(text : string)}
+\umlclass{c}{0}{-3.8}{Mail}{\strut}{+ Send(text : string)}
+\umlclass{d}{8.6}{-3.8}{Logged}{- inner : ISender}{+ Send(text : string)}
+\draw[dashed,-{Straight Barb}] (a)--node[lab,above]{használ}(b);
+\draw[dashed,-{Triangle[open,length=3mm]}] (c)--(b);
+\draw[dashed,-{Triangle[open,length=3mm]}] (d)--(b);
+\draw[-{Straight Barb}] (d.east) -- ++(.75,0) |- (b.east);
+\node[lab] at (10.45,-1.9) {inner 1};
+\end{tikzpicture}
+\end{center}
+\proba{Mi biztosítja a többszörös becsomagolást?}{A Logged maga is ISender, és ISender típusú belső küldőt kap. Így a belső objektum egy másik díszítő is lehet. A naplózást az eredeti küldés előtt végezzük.}
+\begin{lstlisting}
+interface ISender { void Send(string text); }
+class Mail : ISender {
+    public void Send(string text) => Console.WriteLine(text);
+}
+class Logged(ISender inner) : ISender {
+    public void Send(string text) {
+        Console.WriteLine("Sending");
+        inner.Send(text);
+    }
+}
+\end{lstlisting}
+A bővítések kombinálhatók, a sorrendjük számíthat. Egy újrapróbálkozó rétegen belül minden kísérletet, kívül csak a teljes küldési műveletet naplózzuk.
 
-A legtöbb tervminta objektumorientált környezetre van kidolgozva. Mivel a funkcionális programozás kevéssé ismert és használt, arra a környezetre még csak kevés tervminta ismert, például a monád. Az objektumorientált minták közül nem mindegyiket lehet, és nem mindegyiket érdemes itt használni. Van, amit módosítani kell.
+\clearpage
+\subsection{Összetétel (Composite)}
+\kiemel{Szerkezeti minta.} Egy útvonalfa levele a szakasz, összetett eleme a túranap vagy a teljes út. Mindkettő ugyanazt a hosszlekérdezést kínálja.
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize\sffamily]
+\umlclass{a}{0}{0}{Kliens}{\strut}{+ útHossza() : int}
+\umlclass{b}{8.6}{0}{«interface» IPart}{\strut}{+ Length() : int}
+\umlclass{c}{0}{-3.8}{Leg}{+ Km : int}{+ Length() : int}
+\umlclass{d}{8.6}{-3.8}{Group}{+ Children : IPart[]}{+ Length() : int}
+\draw[dashed,-{Straight Barb}] (a)--node[lab,above]{használ}(b);
+\draw[dashed,-{Triangle[open,length=3mm]}] (c)--(b);
+\draw[dashed,-{Triangle[open,length=3mm]}] (d)--(b);
+\draw[-{Straight Barb}] (d.east) -- ++(.75,0) |- (b.east);
+\node[lab] at (10.45,-1.9) {Children 0..*};
+\end{tikzpicture}
+\end{center}
+\proba{Mit ad vissza egy kétszintű túra?}{Ha az első nap egy 3 és egy 4 km-es szakasz, a második nap egy 5 km-es szakasz, a gyökér 12-t ad. Minden csoport azonos művelettel kérdezi a gyermekeit. A kód nem kényszeríti ki a kizárólagos tulajdonlást, ezért az ábrán egyszerű asszociáció szerepel.}
+\begin{lstlisting}
+interface IPart { int Length(); }
+record Leg(int Km) : IPart { public int Length() => Km; }
+record Group(IPart[] Children) : IPart {
+    public int Length() => Children.Sum(p => p.Length());
+}
+\end{lstlisting}
+A kliens egységesen kérdezhet le levelet és csoportot. Az üres csoport hossza nulla. Ciklus esetén a rekurzív összegzés nem állna le, ezért a felépítésnél biztosítani kell a fa szerkezetét.
 
-A programtervezési minták a 90-es évek elején (1994) tettek szert népszerűségre, amikor a négyek bandájaként vagy gammáékként (angolul "Gang of Four" vagy GoF)-ként emlegetett Erich Gamma, Richard Helm, Ralph Johnson és John Vlissides programozó négyes kiadta a Programtervezési minták című könyvüket, amely ma is alapjául szolgál az objektumorientált programozási minták kutatásának. Magát a tervmintát nem definiálták. A fogalom maga évekig formalizálatlan maradt.
+\clearpage
+\subsection{Stratégia (Strategy)}
+\kiemel{Viselkedési minta.} A foglalás a fizetendő árat cserélhető objektumra bízza. Az algoritmust a kliens választja, a környezet a közös interfészt hívja.
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize\sffamily]
+\umlclass{a}{0}{0}{Checkout}{- rule : IPrice}{+ Total(price : decimal) : decimal}
+\umlclass{b}{8.6}{0}{«interface» IPrice}{\strut}{+ Apply(price : decimal) : decimal}
+\umlclass{c}{0}{-3.8}{Kliens}{\strut}{+ fizet()}
+\umlclass{d}{8.6}{-3.8}{Student}{\strut}{+ Apply(price : decimal) : decimal}
+\draw[-{Straight Barb}] (a)--node[lab,above]{rule 1}(b);
+\draw[dashed,-{Triangle[open,length=3mm]}] (d)--(b);
+\draw[dashed,-{Straight Barb}] (c)--node[lab,right]{használ}(a);
+\draw[dashed,-{Straight Barb}] (c)--node[lab,above]{«create»}(d);
+\end{tikzpicture}
+\end{center}
+\proba{Hol kell változtatni nyugdíjaskedvezmény esetén?}{Egy új IPrice-megvalósítás adja a számítási szabályt. A kiválasztás helyén az új stratégiát adjuk át. A Checkout.Total algoritmusa változatlan.}
+\begin{lstlisting}
+interface IPrice { decimal Apply(decimal price); }
+class Student : IPrice {
+    public decimal Apply(decimal price) => price * 0.8m;
+}
+class Checkout(IPrice rule) {
+    public decimal Total(decimal price) => rule.Apply(price);
+}
+\end{lstlisting}
+Új kedvezményhez új stratégia adható. A kiválasztás külön feladat marad. Az Állapot mintánál a belső állapot határozza meg a viselkedést, itt a kiválasztott algoritmus.
 
-Ez a könyv összesen 23 mintát mutat be, és a következő kategóriákba sorolja őket:
-\begin{itemize}
-    \item létrehozási minta
-    \item szerkezeti minta
-    \item viselkedési minta
-\end{itemize}
+\clearpage
+\subsection{Sablonfüggvény (Template Method)}
+\kiemel{Viselkedési minta.} Az ős rögzíti az importálás lépéssorrendjét. A leszármazott az értelmezést adja meg. Sikeres értelmezés után a közös ellenőrzés minden változatban lefut.
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize\sffamily]
+\umlclass{a}{0}{0}{Kliens}{\strut}{+ betölt()}
+\umlclass{b}{8.6}{0}{\textit{ReaderBase}}{\strut}{+ Read(text : string) : int\newline \# Parse(text : string) : int}
+\umlclass{d}{8.6}{-3.8}{KmReader}{\strut}{\# Parse(text : string) : int}
+\draw[dashed,-{Straight Barb}] (a)--node[lab,above]{Read()}(b);
+\draw[-{Triangle[open,length=3mm]}] (d)--(b);
+\end{tikzpicture}
+\end{center}
+\proba{Ki vezérli a lépések sorrendjét?}{Az ős Read művelete először értelmez, majd elutasítja a negatív hosszt. A leszármazott az értelmezést cseréli. Új formátumnál ugyanaz az ellenőrzés marad érvényben.}
+\begin{lstlisting}
+abstract class ReaderBase {
+    public int Read(string text) {
+        int n = Parse(text);
+        return n >= 0 ? n : throw new FormatException();
+    }
+    protected abstract int Parse(string text);
+}
+class KmReader : ReaderBase {
+    protected override int Parse(string text) => int.Parse(text);
+}
+\end{lstlisting}
+Az öröklés megőrzi a közös vázat, de a leszármazott szorosan kötődik az őshöz. A Stratégia egy külön objektum cseréjével módosítja a viselkedést.
 
-A programtervezési minták a GoF definíciója szerint: egymással együttműködő objektumok és osztályok leírásai, amelyek testre szabott formában valamilyen általános tervezési problémát oldanak meg egy bizonyos összefüggésben. A szoftvertervezésben egy-egy problémára végtelen sok különböző megoldás adható, azonban ezek között kevés optimális van. Tapasztalt szoftvertervezők, akik már sok hasonló problémával találkoztak, könnyen előhúzhatnak egy olyan megoldást, amely már kipróbált és bizonyított. Kezdő fejlesztőknek viszont jól jön, ha mindazt a tudást és tapasztalatot, amit csak évek munkájával érhetnek el, precízen dokumentálva kézbe vehetik, tanulhatnak belőle és az általa bevezetett kifejezésekkel könnyebben beszélhetik meg egymás között az ötleteiket. A programtervezési minták ilyen összegyűjtött tapasztalatok, amelyek mindegyike egy-egy gyakran előforduló problémára ad általánosított választ. Azonban mindezek mellett még számos előnyük van:
+\clearpage
+\subsection{Figyelő (Observer)}
+\kiemel{Viselkedési minta.} Egy alany változására több feliratkozó reagálhat. A túra időpontját a naptár és egy értesítő is figyelheti. A C\# esemény a feliratkozási felületet biztosítja.
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize\sffamily]
+\umlclass{a}{0}{0}{«interface» Alany}{\strut}{+ feliratkozik(f : Figyelő)\newline + leiratkozik(f : Figyelő)}
+\umlclass{b}{8.6}{0}{«interface» Figyelő}{\strut}{+ frissít(dátum : DateTime)}
+\umlclass{c}{0}{-3.8}{Tour}{+ Start : DateTime}{+ Move(date : DateTime)}
+\umlclass{d}{8.6}{-3.8}{Naptár}{\strut}{+ frissít(dátum : DateTime)}
+\draw[-{Straight Barb}] (a)--node[lab,above]{figyelők 0..*}(b);
+\draw[dashed,-{Triangle[open,length=3mm]}] (c)--(a);
+\draw[dashed,-{Triangle[open,length=3mm]}] (d)--(b);
+\end{tikzpicture}
+\end{center}
+\proba{Hogyan felel meg az elvi ábra a C\#-kódnak?}{Az elvi interfészek szerepét a Changed esemény és az Action hívási szerződés tölti be. A konkrét megfigyelő itt a naptárat frissítő helyi függvény. A módszerhez nem kell külön Figyelő típusú osztályt deklarálni.}
+\begin{lstlisting}
+class Tour {
+    public event Action<DateTime>? Changed;
+    public DateTime Start { get; private set; }
+    public void Move(DateTime date) {
+        Start = date;
+        Changed?.Invoke(date);
+    }
+}
+static int CheckNotifications() {
+    var tour = new Tour();
+    var calendar = new List<DateTime>();
+    void Update(DateTime d) => calendar.Add(d);
+    tour.Changed += Update;
+    tour.Move(new DateTime(2027, 1, 10));
+    tour.Changed -= Update;
+    tour.Move(new DateTime(2027, 1, 11));
+    return calendar.Count;
+}
+\end{lstlisting}
+Az eredmény 1. Az első változás még eléri a naptárat, a második már a leiratkozás után történik.
 
-\begin{itemize}
-    \item lerövidítik a tapasztalatszerzési időt. A programtervezési mintákat nem feltalálták, hanem a gyakran előforduló problémákra adott optimális válaszokat gyűjtötték össze, ezáltal olyan megoldásokat adtak, amelyekre előbb-utóbb a legtöbb fejlesztő magától is rájönne – csak esetleg jóval később. Természetesen nem kizárt, hogy léteznek jobb, hatékonyabb megoldások, és ritka amikor egy-egy mintát pontosan úgy lehet alkalmazni egy problémára, ahogy az a könyvekben le van írva, de mindenképpen érdemes megismerni őket, ha másért nem is, hogy elsajátíthassunk valamennyit a szerzők látásmódjából.
-    \item lerövidítik a tervezési időt. Az összes minta jól dokumentált, könnyen újrafelhasználható, így ha egyszer alkalmazzuk őket, jó eséllyel egy hasonló problémánál újra eszünkbe fognak jutni az összes előnyükkel és hátrányukkal együtt. Így azonnal hatékony, rugalmas megoldást adhatunk és megkímélhetjük magunkat sok tervezéstől és esetleges újratervezéstől. Ráadásul a minták után található következmények rész elősegíti, hogy teljesebb képet kapjunk az alkalmazás hatásairól is.
-    \item közös szótárat ad a fejlesztők kezébe. Ez megkönnyíti az egymás közti kommunikációt és a program dokumentálását is, hiszen könnyebb úgy beszélni egy probléma megoldásáról, ha van egy közös alap, ahonnan indulunk vagy amihez lehet hasonlítani az új terveket.
-    \item magasabb szintű programozást tesz lehetővé. Mivel ezek a minták elterjedtségük miatt már kiállták nagyon sok programozó próbáját, feltehetőleg az optimális megoldást tartalmazzák a problémára.
-\end{itemize}
+Push esetén a dátumot elküldjük, pull esetén a megfigyelő maga kérdezi le. A hosszú életű alany életben tarthatja az elfelejtett feliratkozót, ezért gondoskodjunk a leiratkozásról.
 
-A tervezési minták a modulokat és kapcsolataikat szervezik. Alacsonyabb szintűek, mint az architekturális minták, amelyek a teljes rendszer általános felépítését jellemzik.
+\clearpage
+\subsection{Iterátor (Iterator)}
+\kiemel{Viselkedési minta.} A kliens az elemek tárolásától függetlenül kérheti a következő értéket. A gyűjtemény bejárót szolgáltat, az iterátor őrzi a pozíciót.
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize\sffamily]
+\umlclass{a}{0}{0}{Kliens}{\strut}{+ bejár()}
+\umlclass{b}{8.6}{0}{«interface» IEnumerator<string>}{+ Current : string}{+ MoveNext() : bool}
+\umlclass{c}{0}{-3.8}{Stops}{- names : string[]}{+ GetEnumerator() :\\ IEnumerator<string>}
+\umlclass{d}{8.6}{-3.8}{Generált bejáró}{- pozíció : int}{+ MoveNext() : bool}
+\draw[dashed,-{Straight Barb}] (a)--node[lab,above]{léptet}(b);
+\draw[dashed,-{Straight Barb}] (c)--node[lab,above]{«create»}(d);
+\draw[dashed,-{Triangle[open,length=3mm]}] (d)--(b);
+\draw[dashed,-{Straight Barb}] (a)--node[lab,right]{bejárót kér}(c);
+\end{tikzpicture}
+\end{center}
+\proba{Ki őrzi a pozíciót?}{A yield return hatására létrejövő bejáró saját állapotot tart fenn. A diagram az elvi állapotot mutatja, a fordító által létrehozott mezőnevek ettől eltérhetnek.}
+\begin{lstlisting}
+class Stops(string[] names) {
+    public IEnumerator<string> GetEnumerator() {
+        foreach (string name in names) yield return name;
+    }
+}
+\end{lstlisting}
+A fordító a bejárás állapotát külön objektumba szervezi. Két bejáró egymástól függetlenül haladhat. Rögzíteni kell, megengedett-e a közös gyűjtemény módosítása bejárás közben.
 
-Több különböző tervminta létezik, például:
-\begin{itemize}
-    \item Algoritmus stratégia minták
-    \item Magas szintű stratégiák, amelyek leírják, hogyan kell algoritmust szervezni egy adott architektúrára.
-    \item Számítástervezési minták
-    \item A kulcsfontosságú számítások megkeresését célozzák.
-    \item Végrehajtási minták
-    \item A végrehajtás alacsonyabb szintjén címzésekkel, feladatok végrehajtásának szervezésével, optimalizálásával, szinkronizálásával foglalkozó minták.
-    \item Implementációs stratégia minták
-    \item A forráskód implementációjában támogatják a program szervezését, és a párhuzamos programozás számára fontos adatszerkezetek felépítését.
-    \item Szerkezeti tervezési minták
-    \item Az alkalmazás globális struktúrájával foglalkoznak.
-\end{itemize}
+\clearpage
+\subsection{Parancs (Command)}
+\kiemel{Viselkedési minta.} Egy kérést objektumként tárolunk. A hívó elindítja a parancsot, amely ismeri a fogadót és a szükséges adatokat. Egy megálló átnevezését vissza is vonhatjuk.
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize\sffamily]
+\umlclass{a}{0}{0}{Kliens}{\strut}{+ átnevez()}
+\umlclass{b}{8.6}{0}{Rename}{- old : string?\newline - next : string}{+ Execute()\newline + Undo()}
+\umlclass{d}{8.6}{-3.8}{Stop}{+ Name : string}{\strut}
+\draw[dashed,-{Straight Barb}] (a)--node[lab,above]{indít}(b);
+\draw[-{Straight Barb}] (b)--node[lab,right]{fogadó 1}(d);
+\end{tikzpicture}
+\end{center}
+\proba{Mit kell megőrizni az Undo művelethez?}{Az eredeti nevet még az átírás előtt elmentjük. A kód egyetlen legutóbbi állapotot tárol. Visszavonás után ugyanaz az állapot újra nem állítható vissza ezzel a példánnyal.}
+\begin{lstlisting}
+class Stop { public string Name { get; set; } = ""; }
+class Rename(Stop stop, string next) {
+    string? old;
+    public void Execute() { old = stop.Name; stop.Name = next; }
+    public void Undo() {
+        stop.Name = old ?? throw new InvalidOperationException();
+        old = null;
+    }
+}
+\end{lstlisting}
+A példa egy végrehajtáshoz egy visszavonást tárol. Többlépéses előzményhez külön parancspéldányokat és vermet használhatunk. Külső hatáshoz külön kompenzáló művelet kellhet.
 
-A tervmintákat Gammáék eredetileg három kategóriába csoportosították: létrehozási minták, szerkezeti minták, és viselkedési minták, amihez használták a delegálás, az aggregálás, és a konzultáció fogalmát. Objektumorientált környezetben az öröklődés, polimorfizmus és az absztrakt ősosztály fogalmait is felhasználják, habár az absztrakt osztályok többnyire interfészek is lehetnek. Egyes szerzők elkülönítik az architekturális tervezési mintákat is, mint a modell-nézet-vezérlő.
+\clearpage
+\subsection{Kezelési lánc (Chain of Responsibility)}
+\kiemel{Viselkedési minta.} A kérelmet az első kezelő kapja. Ha nincs hatásköre, továbbítja a következőnek. Itt a jóváhagyási összeghatár dönti el, ki járhat el.
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize\sffamily]
+\umlclass{a}{0}{0}{Kliens}{\strut}{+ kérelmez()}
+\umlclass{b}{8.6}{0}{Approver}{- limit : decimal}{+ Approve(amount : decimal) : bool}
+\draw[dashed,-{Straight Barb}] (a)--node[lab,above]{első kezelő}(b);
+\draw[-{Straight Barb}] (b.east) -- ++(.6,0) |- ([yshift=-1.1cm]b.south) node[lab,below]{next 0..1} -- (b.south);
+\end{tikzpicture}
+\end{center}
+\proba{Hogyan működik két hatáskör esetén?}{Az első határ legyen 100, a második 500. A 80-as kérelmet az első jóváhagyja, a 200-ast továbbítja. A 600-as kérést a lánc végén elutasítjuk.}
+\begin{lstlisting}
+class Approver(decimal limit, Approver? next) {
+    public bool Approve(decimal amount) {
+        if (amount <= limit) return true;
+        return next?.Approve(amount) ?? false;
+    }
+}
+\end{lstlisting}
+A küldőnek elég az első kezelőt ismernie. A sorrend és a lánc vége lényeges. Ebben a változatban az első illetékes dönt, ha nincs ilyen, az eredmény elutasítás. A lánc legyen körmentes.
 
-\subsection{Létrehozási minták (Egyke, Prototípus)}
-
-\subsubsection{Egyke (Singleton)}
-Biztosítja, hogy az osztályból csak egy példány készül, és biztosít egy publikus hozzáférést ehhez a példányhoz.
-
-Az egyke programtervezési minta olyan programtervezési minta, amely egy objektumra korlátozza egy osztály létrehozható példányainak számát. Gyakori, hogy egy osztályt úgy kell megírni, hogy csak egy példány lehet belőle. Ehhez jól kell ismerni az objektumorientált programozás alapelveit. Az osztályból példányt a konstruktorával lehet készíteni. Ha van publikus konstruktor az osztályban, akkor akárhány példány készíthető belőle, tehát publikus konstruktora nem lehet az egykének. De ha nincs konstruktor, akkor nem hozható létre a példány, amin keresztül hívhatnánk a metódusait. A megoldást az osztályszintű (statikus) metódusok jelentik. Ezeket akkor is lehet hívni, ha nincs példány. Az egykének tehát van egy osztályszintű metódusa (szerezPéldány, angolul getInstance), ami minden hívójának ugyanazt a példányt adja vissza. Természetesen ezt a példányt is létre kell hozni, ehhez privát konstruktort kell készíteni, amit a szerezPéldány az egyke osztály tagjaként meghívhat.
-
-\subsubsection{Prototípus (Prototype)}
-Meghatároz egy előzetes mintát az objektumok létrehozásához, és később ez kerül másolásra. Gyakran használjuk, ha az objektum pontos típusa csak futásidőben derül ki.
-
-A prototípus tervezési minta fő technikája a klónozás. A klónozás feladata, hogy az eredeti objektummal megegyező objektumot hozzon létre. Erre az egyszerű értékadás nem alkalmas, mert azok csak az objektum referenciáját másolják, így a két referencia ugyanoda mutat. A klónozásnak két fajtája van: sekély klónozás (angolul: shallow copy) és mély klónozás (angolul: deep copy).
-
-\subsection{Szerkezeti minták (Díszítő, Helyettes)}
-
-\subsubsection{Díszítő (Decorator)}
-Lehetővé teszi az absztrakció változtatása nélkül további funkciók, felelősségi körök dinamikus hozzáadását.
-
-A díszítő minta az átlátszó csomagolás klasszikus példája. Klasszikus példája a karácsonyfa. Attól, hogy a karácsonyfára felteszek egy gömböt, az még karácsonyfa marad, azaz a díszítés átlátszó. Ezt úgy érjük el, hogy az objektum összetételben szereplő mindkét osztály ugyanazon őstől származik, azaz ugyanolyan típusúak. Ez azért hasznos, mert a díszítő elemek gyakran változnak, könnyen elképzelhető, hogy új díszt kell felvenni. Ha díszítő egy külön típus lenne, akkor a karácsonyfa feldolgozó algoritmusok esetleg bonyolultak lehetnek.
-
-A díszítő mintánál egy absztrakt ősből indulunk ki. Ennek kétfajta gyermeke van, alap osztályok, amiket díszíteni lehet és díszítő osztályok. A karácsonyfa példa esetén az alap osztályok a különböző fenyőfák. A díszítő osztályokat általában egy absztrakt díszítő osztály alá szervezzük, de ez nem kötelező.
-
-A díszítés során az ős minden metódusát implementálni kell, úgy hogy, a becsomagolt példány metódusát meghívjuk, illetve ahol ez szükséges, ott hozzáadjuk a plusz funkcionalitást. Kétféle díszítésről beszélhetünk:
-\begin{itemize}
-    \item Amikor a meglévő metódusok felelősségkörét bővítjük. Ilyen a karácsonyfás példa.
-    \item Amikor új metódusokat is hozzáadunk a meglévőkhöz. Ilyen a Java adatfolyam (angolul: stream) kezelése, illetve a lenti kölcsönözhető jármű példa.
-\end{itemize}
-
-Mindkét esetben a példányosítás tipikusan így történik:
-
-ŐsOsztály példány = new DíszítőN(…new Díszítő1( new AlapOsztály())…);
-
-Mivel a csomagolás átlátszó, ezért akárhányszor becsomagolhatjuk a példányunkat, akár egy díszítővel kétszer is. Ez rendkívül dinamikus, könnyen bővíthető szerkezetet eredményez, amit öröklődéssel csak nagyon sok osztállyal lehetne megvalósítani.
-
-Érdekes megfigyelni a minta UML ábráján, hogy a díszítő osztályból visszafelé mutat egy aggregáció az ős osztályra. Ez az adatbázis kezelés Alkalmazott - Főnök reláció megoldásához hasonlít, amikor az Alkalmazott tábla önmagával áll egy-több kapcsolatban, ahol a külső kulcs a főnök alkalmazott\_ID értékét tartalmazza.
-
-\subsubsection{Helyettes (Proxy)}
-Egy másik objektum elfedésére, helyettesítésére alkalmazott tervezési minta.
-
-A helyettes (angolul: proxy) tervezési minta egy nagyon egyszerű kompozícióra ad példát, ami ráadásul átlátszó becsomagolás. Egy valamilyen szempontból érdekes (drága, távoli, biztonsági szempontból érzékeny, …) példányt birtokol a helyettese. Ez az érdekes objektum nem érhető el kívülről, csak a helyettesén keresztül érhetők el a szolgáltatásai. Ugyanakkor a külvilág azt hiszi, hogy az érdekes objektumot közvetlenül éri el, mert a helyettes átlátszó módon csomagolja be az érdekes objektumot. Az átlátszóság miatt a helyettesnek és az érdekes objektumnak közös őse van.
-
-Sokféle helyettes létezik aszerint, hogy milyen szempontból érdekes a helyettesített objektum, pl.:
-\begin{itemize}
-    \item Virtuális proxy: Nagy erőforrás igényű objektumok (pl. kép) helyettesítése a példányosítás (vagy más drága művelet) elhalasztásával, amíg ez lehetséges. A szövegszerkesztők ezt használják a képek betöltésére. Ha csak gyorsan átlapozom a dokumentumot, akkor a kép nem töltődik be (elhalasztódik a betöltés), csak helye látszik.
-    \item Távoli proxy: Távoli objektumok lokális megjelenítése átlátszó módon. A kliens nem is érzékeli, hogy a tényleges objektum egy másik gépen van, amíg van hálózati kapcsolat. Ezt alkalmazza a távoli metódus hívás (remote method invocation – RMI).
-    \item Védelmi proxy: A hozzáférést szabályozza különböző jogok esetén.
-    \item Okos referencia: Az egyszerű referenciát helyettesíti olyan esetekben, amikor az objektum elérésekor további műveletek szükségesek.
-    \item Gyorsító tár (cache): Ha van olyan számítás (ide sorolva a letöltéseket is), ami drága, akkor a számítás eredményét érdemes letárolni egy gyorsító tárban, ami szintén egyfajta proxy.
-\end{itemize}
-
-\subsection{Viselkedési minták (Állapot, Megfigyelő)}
-
-\subsubsection{Állapot (State)}
-Az objektum viselkedése megváltoztatható a belső állapottól függően.
-
-Lehetővé teszi egy objektum viselkedésének megváltozását, amikor megváltozik az állapota. Példa: TCPConnection osztály egy hálózati kapcsolatot reprezentál; Három állapota lehet: Listening, Established, Closed; a kéréseket az állapotától függően kezeli.
-
-Használjuk, ha
-\begin{itemize}
-    \item az objektum viselkedése függ az állapotától, és a viselkedését az aktuális állapotnak megfelelően futás közben meg kell változtatnia, illetve
-    \item a műveleteknek nagy feltételes ágai vannak, melyek az objektum állapotától függenek.
-\end{itemize}
-
-Előnyök:
-\begin{itemize}
-    \item Egységbe zárja az állapotfüggő viselkedést, így könnyű új állapotok bevezetése.
-    \item Áttekinthetőbb kód (nincs nagy switch-case szerkezet).
-    \item A State objektumokat meg lehet osztani.
-\end{itemize}
-
-Hátrányok: Nő az osztályok száma (csak indokolt esetben használjuk).
-
-\subsubsection{Megfigyelő (Observer)}
-Meghatároz ez egy-a-többhöz függőséget objektumok között. Egy adott objektum módosulásáról automatikus értesítő információt küld a tőle függő objektumoknak, amik ezek alapján frissülnek.
-
-ehetővé teszi, hogy egy objektum megváltozása esetén értesíteni tudjon tetszőleges más objektumokat anélkül, hogy bármit is tudna róluk. Részei:
-\begin{itemize}
-    \item Alany: Tárolja a beregisztrált megfigyelőket, interfészt kínál a megfigyelők be- és kiregisztrálására valamint értesítésére.
-    \item Megfigyelő: Interfészt definiál azon objektumok számára, amelyek értesülni szeretnének az alanyban bekövetkezett változásról. Erre a frissít (update) metódus szolgál.
-\end{itemize}
-
-Két fajta megfigyelő megvalósítást ismerünk:
-\begin{itemize}
-    \item ``Pull-os'' megfigyelő: Ebben az esetben a megfigyelő lehúzza a változásokat az alanytól.
-    \item ``Push-os'' megfigyelő: Ebben az esetben az alany odanyomja a változásokat a megfigyelőnek.
-\end{itemize}
-
-A kettő között ott van a különbség, hogy a frissít metódus milyen paramétert kap. Ha az alany átadja önmagát (egy frissít(this) hívás segítségével) a megfigyelőnek, akkor ezen a referencián keresztül a megfigyelő képes lekérdezni a változásokat. Azaz ez a ``pull-os'' megoldás.
-
-Ha a frissít metódusnak az alany azokat a mezőit adja át, amik megváltoztak és amiket a megfigyelő figyel, akkor ``push-os'' megoldásról beszélünk. Például a túra minden feliratkozónak elküldi az új indulási időt.
-
-\section{További tervezési minták a tételsorból}
-\subsection{Létrehozási minták}
-\textbf{Gyártó művelet (Factory Method).} Az ősosztály algoritmusa egy közös interfészen keresztül használja a terméket. A példányosítást felülírható műveletre bízza. Az exportáló ősosztály összegyűjti a túra adatait, majd meghívja a dokumentumot létrehozó műveletet. A leszármazottak PDF- vagy HTML-dokumentumot adnak vissza. Új formátumhoz az algoritmus változatlan marad, de új leszármazott kellhet.
-
-\textbf{Építő (Builder).} Egy összetett objektum létrehozását lépésekre bontja. Az építő összegyűjti az útvonalat, a megállókat és az opcionális szállásokat. A végső művelet ellenőrzi a kötelező adatokat, és átadja a kész útitervet. Ugyanazt a lépéssort különböző építők másképp ábrázolhatják. A gyártó művelet egy példány létrehozási pontját, az építő a teljes összeállítási folyamatot választja le.
-
-\subsection{Szerkezeti minta}
-\textbf{Összetétel (Composite).} A levél és a gyermekeket tartalmazó összetett elem közös interfészt valósít meg. Egy szakasz saját hosszát adja vissza, egy túranap a szakaszokét összegzi, a teljes túra a napokét. A kliens minden szinten ugyanazt a műveletet hívja. A fa építésekor kerülni kell a ciklusokat. A Díszítő jellemzően egy becsomagolt elem viselkedését bővíti, a Helyettes az elérést szabályozza, az Összetétel több gyermeket kezel egységként.
-
-\subsection{Viselkedési minták}
-\textbf{Stratégia (Strategy).} A környezet a változó algoritmust egy interfész mögötti objektumra bízza. Az útvonaltervező futás közben válthat a leggyorsabb és a legkisebb szintemelkedésű út keresése között. A kliensnek ismernie kell a választható stratégiák célját.
-
-\textbf{Sablonfüggvény (Template Method).} Az ősosztály rögzíti az algoritmus vázát. Az importáló beolvas, értelmez, ellenőriz és ment. A GPX- és CSV-importáló az értelmezést írja felül. A közös sorrendet örökléssel őrizzük meg, míg a Stratégia objektumok összekapcsolásával tesz cserélhetővé egy algoritmust.
-
-\textbf{Figyelő (Observer).} A korábban Megfigyelő néven tárgyalt minta egy alany változását több feliratkozónak jelzi. A túra időpontjának változásakor a naptár és a levelező egymástól függetlenül frissül. A már megszűnt nézeteket le kell iratkoztatni.
-
-\textbf{Iterátor (Iterator).} A bejárás állapotát külön objektum őrzi. A kliens a következő elemet kéri, miközben nem kell ismernie a tárolást. Ugyanazon útvonal két iterátora különböző ponton tarthat. A gyűjtemény módosításakor meg kell határozni, érvényes marad-e az iterátor.
-
-\textbf{Parancs (Command).} A kérést objektummá alakítjuk, amely a végrehajtáshoz szükséges adatokat és a fogadót ismeri. Egy szerkesztő a megálló áthelyezését sorba állíthatja. A visszavonáshoz a régi helyet is el kell menteni. A parancsot indító gombnak elég a végrehajtási műveletet ismernie.
-
-\textbf{Kezelési lánc (Chain of Responsibility).} A küldő a lánc első tagjának adja a kérést. Minden kezelő dönthet a feldolgozásról vagy a továbbadásról. Egy panaszt először az ügyfélszolgálat, majd a túravezető, végül a szervező kaphat meg. A sorrend befolyásolja az eredményt, és külön kezelni kell a megválaszolatlan kérést.
-
-\section{Projektmenedzsment és DevOps}
+\clearpage
+\section{Projektmenedzsment, verziókövetés és DevOps}
 \subsection{Tervezés és visszacsatolás}
 A projekt célját mérhető elfogadási feltételekre bontjuk. Megbecsüljük a ráfordítást, felmérjük a függőségeket, majd felelősöket és mérföldköveket rendelünk a feladatokhoz. A kockázatokat valószínűségük és hatásuk alapján rangsoroljuk. Ha egy külső térképszolgáltatás kieshet, már a tervezéskor döntünk a tartalék megjelenítésről és annak tesztjéről.
 
@@ -581,6 +558,12 @@ A verziókövető rendszer (VCS) megőrzi a változások történetét. A revíz
 
 Elágazó történetnél a háromutas összeillesztés a közös őshöz képest vizsgálja a két ág módosításait. Ha az eredeti 10 férőhelyet az egyik ág 12-re, a másik 15-re írja át ugyanott, a fejlesztőnek kell eldöntenie a helyes értéket. Feloldja az ütközést, eltávolítja a jelölőket, a \texttt{git add} paranccsal rögzíti a feloldást, tesztel, majd lezárja az összeillesztést. Szöveges ütközés nélkül is lehet logikai hiba, például ha az egyik ág a mértékegységet, a másik a számítást módosítja.
 
+
+\kiemel{Gyors előrelépés (fast-forward).} Ha az aktuális ág csúcsa a másik ág csúcsának őse, az ágmutató előreléptethető külön összefésülő commit nélkül. Elágazó történetnél egy merge commit megőrzi a két szülőt.
+
+\proba{Mi a különbség a revízió, az ág és a címke között?}{A commit azonosítója egy konkrét változatot jelöl. Az ághivatkozás új commit készítésekor előrelép. A kiadási címkét a gyakorlatban a kiadott változaton hagyjuk, így később is visszakereshető.}
+
+\clearpage
 \subsection{Fejlesztési ágak és kiadások}
 A \textbf{feature branching} során egy változtatás külön ágon készül, majd ellenőrzés és kódáttekintés után kerül a közös ágba. A rövid életű ágak kisebb összeillesztéseket eredményeznek.
 
@@ -593,9 +576,310 @@ A \textbf{GitFlow} modellben a kiadott állapotot a \texttt{main}, az integráci
 \item[Continuous Deployment.] Az összes ellenőrzésen átment változat automatikusan élesbe kerül. Ehhez különösen fontos a felügyelet és a hibás változat gyors visszavonhatósága.
 \end{description}
 
+
+\begin{center}
+\begin{tikzpicture}
+\foreach \y/\name in {0/main,-1.15/release,-2.3/develop,-3.45/feature}{
+\node[anchor=east] at (-.3,\y) {\name};}
+\draw[->] (0,0)--(12,0);
+\draw[->] (0,-2.3)--(12,-2.3);
+\draw[accent,thick,->] (1,-2.3)--(2,-3.45)--(4,-3.45)--(5,-2.3);
+\draw[accent,thick,->] (6,-2.3)--(7,-1.15)--(9,-1.15)--(10,0);
+\draw[accent,thick,->] (9,-1.15)--(10,-2.3);
+\foreach \x/\y in {0/0,1/-2.3,2/-3.45,4/-3.45,5/-2.3,6/-2.3,7/-1.15,9/-1.15,10/0,10/-2.3}
+\fill[ink] (\x,\y) circle (.075);
+\node[above] at (10,0) {v1.0};
+\node[above] at (8,-1.15) {stabilizálás};
+\node[below] at (3,-3.45) {várólista};
+\end{tikzpicture}
+\end{center}
+A rajz egy funkció útját követi. A release ág javításai visszakerülnek a fejlesztési ágra is. A kiadási címke segít az éles változat azonosításában.
+
+\proba{Hol dől el, hogy egy csomag élesbe kerülhet-e?}{A CI visszajelzést ad az integrált kódról. A kiadási folyamat ugyanazt a csomagot további ellenőrzéseken viszi át. A két CD-értelmezést az élesítéshez szükséges külön emberi döntés választja el.}
+
+\clearpage
 \subsection{Clean Code a gyakorlatban}
 A beszédes név a szándékot rögzíti. A \texttt{szabadHelyek} pontosabb, mint az \texttt{x}. A függvény egy jól körülhatárolt feladatot végezzen, a mellékhatásai legyenek láthatók. A foglalási szabályt egy helyen tartsuk, hogy módosításkor minden hívó ugyanazt a feltételt használja. A megjegyzések a szokatlan döntések okait indokolják. A hibákat kezeljük következetesen, és különítsük el a várható üzleti elutasítást a technikai hibától.
 
-Például a \texttt{letszam < kapacitas} feltételt kiemelhetjük egy \texttt{vanSzabadHely} függvénybe. A kapacitás alatti, pontosan telt és túllépett állapotot külön egységteszt ellenőrzi. A szerkezet javítása közben a megfigyelhető viselkedés változatlan marad. A párhuzamos foglalások helyességét továbbra is integrációs teszttel kell igazolni.
+
+\begin{lstlisting}
+static bool HasFreeSeat(int confirmed, int capacity)
+    => confirmed < capacity;
+\end{lstlisting}
+A név kifejezi a döntés célját. Tíz férőhelynél kilenc visszaigazolt foglalásra igazat, tízre és tizenegyre hamisat várunk. A tizenegy már hibás tárolt állapotot jelezhet, ezt külön vizsgáljuk. A feltétel kiszervezése után is közös tranzakcióban kell dönteni és módosítani.
+
+\subsection{Szóbeli próba a teljes fejlesztési folyamatról}
+\kiemel{Feladat.} Két túrázó visszaigazolást kapott ugyanarra az utolsó helyre. Hogyan jut el a javítás a bejelentéstől a kiadásig?
+\begin{enumerate}
+\item Határozd meg a hatást és az érintett foglalásokat. Rögzíts elfogadási feltételt és jelölj ki felelőst. A hibás régi adatokat külön rendezni kell.
+\item Írj reprodukálható integrációs tesztet két párhuzamos kéréssel. A teszt ellenőrizze a két választ, a végleges foglalásszámot és az elküldendő értesítéseket is.
+\item A javítást GitFlow esetén a kiadott változatról indítsd. Az ellenőrzés és a helyfoglalás legyen atomi. Kódáttekintéskor vizsgáld a mellékhatásokat és az esetleges ismételt kéréseket.
+\item A sikeres tesztek után vezesd át a változást a főágba és a fejlesztési ágba is. Konfliktus feloldásakor ellenőrizd a két módosítás üzleti szándékát, majd futtasd újra a teszteket.
+\item Kiadás után figyeld a túlfoglalások és a téves elutasítások számát. Az új regressziós teszt a következő kiadásoknál is fusson.
+\end{enumerate}
+\proba{Miért kevés a foglalás gomb letiltása?}{Két külön kliens egymástól függetlenül küldhet kérést. A rendszernek az adat módosításakor kell érvényesítenie az invariánst.}
+{\small További olvasmányok: \href{https://scrumguides.org/scrum-guide.html}{Scrum Guide},
+\href{https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging}{Pro Git, elágazás és összeillesztés},
+\href{https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf}{ISTQB CTFL, 4. fejezet}.
+A minták osztályozása Gamma, Helm, Johnson és Vlissides \emph{Design Patterns} című könyvét követi.}
+
+\clearpage
+\section{Projektterv a várólista bevezetéséhez}
+A projekt célja, hogy lemondáskor a várólista első jogosult tagja kapjon ajánlatot. A sikerkritérium szerint ugyanarra a helyre egyszerre legfeljebb egy aktív ajánlat létezhet. A lejárati időt a szervező állítja be.
+
+\kiemel{Projektmenedzsment-háromszög.} Az idő, a költség és a hatókör összefügg. Ha a fix határidő és költség mellett SMS-t is kérnek az e-mail mellé, meg kell becsülni az integrációt és az üzemeltetést. Dönthetünk az SMS következő kiadásra halasztása mellett. A minőségi feltételeket, például a helyek egyszeri kiosztását, a módosított tervben is számon kérjük.
+
+\begin{tabularx}{\linewidth}{@{}cXlll@{}}
+\toprule
+Jel & Tevékenység & Előzmény & Idő & Felelős\\\midrule
+A & Szabályok pontosítása & --- & 2 nap & elemző\\
+B & Helykiosztás & A & 4 nap & fejlesztő\\
+C & Értesítési sablon & A & 2 nap & tervező\\
+D & Integráció és átvétel & B, C & 3 nap & tesztelő\\\bottomrule
+\end{tabularx}
+\begin{center}
+\begin{tikzpicture}[x=1.02cm,y=.72cm]
+\foreach \x in {0,...,9}{\draw[gray!25] (\x,0)--(\x,-4.6);
+\node[above] at (\x,0) {\x};}
+\node[anchor=east] at (-.3,.3) {Eltelt napok};
+\foreach \a/\b/\y/\n/\col in {0/2/-1/A/accent,2/6/-2/B/accent,2/4/-3/C/ink,6/9/-4/D/accent}{
+\node at (-.6,\y) {\n};
+\fill[\col] (\a,\y-.27) rectangle (\b,\y+.27);}
+\draw[dashed] (4,-3.3) rectangle (6,-2.7);
+\node[font=\scriptsize] at (5,-3) {tartalék};
+\fill[ink] (9,-4.7)--(9.2,-5)--(9,-5.3)--(8.8,-5)--cycle;
+\node[anchor=east] at (8.5,-5) {Mérföldkő: elfogadott változat};
+\end{tikzpicture}
+\end{center}
+A Gantt-diagramon a vízszintes sávok a tervezett időszakokat mutatják. A mérföldkő nulla időtartamú ellenőrzési pont. Feltesszük, hogy B és C külön erőforrásokkal egyszerre végezhető. A kritikus út az időtartamok szerinti leghosszabb függőségi út. A--B--D hossza $2+4+3=9$ nap, A--C--D hossza 7 nap. C két napot csúszhat a befejezés késleltetése nélkül.
+
+\proba{Mi történik, ha C három napot késik?}{C a 7. napon készül el. D csak akkor indulhat, így a befejezés a 10. napra tolódik. Az új kritikus út A--C--D.}
+
+\clearpage
+\section{Kockázatkezelés és kiadási folyamat}
+\kiemel{Kockázat.} A levelező elérhetetlensége miatt a várólistás ügyfél lemaradhat az ajánlatról. Azonosítjuk a kiváltó okot, a hatást és a felelőst. Ha a becsült valószínűség $0{,}2$, a kár pedig 10 munkaóra, az egyszerű várható veszteség 2 munkaóra. Súlyos következményeknél külön vizsgáljuk a legrosszabb esetet is.
+
+A fejlesztő tartós küldési sort és ismételhető feldolgozást tervez. A tesztelő átmeneti kiesést szimulál, az üzemeltető figyeli a legrégebbi függő üzenet korát. A küszöb túllépésekor a szervező értesítést kap, és a kimaradt ajánlatokat egyeztetik. A következő kiadás előtt újraértékeljük a fennmaradó kockázatot.
+
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize\sffamily]
+\foreach \idx/\x/\y/\name in {
+1/0/0/{Commit és push},2/5/0/{Fordítás},3/10/0/{Egységtesztek},
+4/10/-1.7/{Integrációs tesztek},5/5/-1.7/{Statikus elemzés},6/0/-1.7/{Verziózott csomag},
+7/0/-3.4/{Tesztkörnyezet},8/5/-3.4/{Kiadási döntés},9/10/-3.4/{Élesítés}}{
+\node[box,minimum width=3.65cm] (p\idx) at (\x,\y) {\idx. \name};}
+\foreach \a/\b in {1/2,2/3,3/4,4/5,5/6,6/7,7/8,8/9}{\draw[->] (p\a)--(p\b);}
+\node[box,fill=accent!9] (m) at (10,-5.2) {10. Megfigyelés};
+\draw[->] (p9)--(m);
+\draw[->,dashed] (m) --node[lab,above]{hiba esetén visszaállítás vagy javítás} (0,-5.2) -- (-2.25,-5.2) |- (p1);
+\end{tikzpicture}
+\end{center}
+Ez egy lehetséges folyamat. A független ellenőrzések párhuzamosan is futhatnak. Hibás teszttel a változat nem jut el a kiadásig. A tesztelt csomagot azonosítóval követjük, így tudjuk, melyik verzió került élesbe.
+
+\kiemel{Delivery vagy deployment?} A 8. lépésben folyamatos szállításnál lehet kézi jóváhagyás, folyamatos telepítésnél az ellenőrzéseken átment módosítás automatikusan élesbe jut. A telepítés és a funkció felhasználók számára történő bekapcsolása is különválasztható.
+
+\proba{Elég a korábbi csomagot újratelepíteni?}{Adatszerkezeti változás vagy már elküldött levél esetén ez kevés lehet. Előre ellenőrizzük a kompatibilitást, és külön tervezzük meg a hibás adatok vagy külső hatások rendezését.}
+
+\clearpage
+\section{Clean Code és viselkedésőrző átalakítás}
+\begin{description}
+\item[DRY -- Don't Repeat Yourself.] Ugyanannak az üzleti tudásnak legyen egy hiteles megfogalmazása. A hasonló szöveg önmagában nem jelenti, hogy két szabálynak mindig együtt kell változnia.
+\item[KISS -- Keep It Simple.] A követelményt kielégítő legegyszerűbb, érthető megoldásból induljunk ki. Egy logikai döntéshez gyakran elég egy világos feltétel.
+\item[YAGNI -- You Aren't Gonna Need It.] Ne építsünk előre egyedi szabálymotort egyetlen mai feltételhez, ha a további szabályok csak feltételezések.
+\end{description}
+A \kiemel{code smell} gyanújel, amely további vizsgálatot indokol. Ilyen az ismétlődő feltétel, a túl hosszú függvény vagy a homályos név. A refaktorálás célja a belső szerkezet javítása a megfigyelhető viselkedés megőrzésével.
+
+\subsection*{Előtte}
+\begin{lstlisting}
+static bool CanJoinOld(int n, int m, bool closed) {
+    if (closed) return false;
+    if (n < m) return true;
+    return false;
+}
+static bool ShowButtonOld(int n, int m, bool closed)
+    => !closed && n < m;
+\end{lstlisting}
+\subsection*{Utána}
+\begin{lstlisting}
+static bool CanJoin(int confirmed, int capacity, bool closed)
+    => !closed && HasFreeSeat(confirmed, capacity);
+
+static bool ShowButton(int confirmed, int capacity, bool closed)
+    => CanJoin(confirmed, capacity, closed);
+\end{lstlisting}
+A korábbi \texttt{HasFreeSeat} művelet a szigorú kisebb relációt ellenőrzi. Az eredeti két függvény ugyanazt a döntést hozta. Most egy helyen változik a szabály. Ha később a gomb várólistát is indíthat, a megjelenítés saját feltételt kaphat.
+
+\kiemel{Hibakezelés.} A betelt túra elvárt üzleti kimenet. A negatív kapacitás hibás adat, az adatbázis kiesése üzemeltetési hiba. Különböztessük meg ezeket, különben a felhasználó egy technikai hibára félrevezető elutasítást kaphat. Kivételt ott kezeljünk, ahol helyreállításra vagy értelmes hibajelzésre van lehetőség.
+
+\proba{Hogyan igazolnád a refaktorálást?}{Teszteld a régi és az új függvényeket 9, 10 és 11 jelentkezővel, 10 férőhelynél, nyitott és lezárt túrával is. Csak a nyitott, kilencfős esetben várunk igazat.}
+\clearpage
+\section{Szóbeli mintafelelet}
+Az objektumelvű tervezésben a követelményekből kiindulva olyan felelősségeket és együttműködéseket keresek, amelyekkel a rendszer helyesen működik, később pedig ellenőrizhetően változtatható. Példaként egy túrafoglalási rendszerhez várólistát készítek. Az első kérdésem az, mit jelent a szervezőnek a helyes működés. Ha felszabadul egy hely, egyetlen jogosult kapjon ajánlatot. Tisztázni kell a sorrendet, az ajánlat lejáratát és a sikertelen értesítés kezelését is.
+
+A megvalósíthatóság vizsgálata után specifikálom a követelményeket, megtervezem a komponenseket és az osztályokat, majd következik az implementáció, az integráció, az ellenőrzés, az átadás és az üzemeltetés. A vízesésmodellben ezek rendezett fázisokat alkotnak. A spirálmodellben a kockázat alapján választom ki a következő lépést. A V-modellben már a követelményekhez megtervezem az átvételi vizsgálatot, az architektúrához pedig az integrációs tesztet.
+
+Változó igényeknél Scrum szerint a sprintben egy használható növekményt készíthetek. A Review során a szervezővel együtt döntünk a folytatásról. A Retrospective a csapat munkáját javítja. Kanbanban korlátozom a folyamatban lévő feladatokat, az XP-ből pedig például a tesztvezérelt fejlesztést használom. A kettős helyfoglalást először egy hibát jelző teszttel reprodukálom.
+
+A SOLID-elvek alapján különválasztom a férőhely kezelését és a levelezést. Új rangsorolási algoritmust új stratégiával adok hozzá. A stratégiák betartják a közös szerződést, a lekérdező felület csak a szükséges műveleteket látja, a magas szintű foglalási logika pedig az értesítés absztrakciójától függ. A konkrét levelezőt kívülről adom át.
+
+Az MV a modellt és a nézetet választja külön. MVC-ben a vezérlő értelmezi a kérést, a nézet megjeleníti az eredményt. MVVM-ben a gomb engedélyezettségét a nézetmodell tulajdonságához köthetem. A kapacitási szabálynak mindegyik megoldásban az üzleti oldalon is érvényesülnie kell.
+
+A létrehozási minták közül a Gyártó művelet a konkrét dokumentum létrehozását a leszármazottra bízza, az Építő lépésekből állít össze egy tervet, az Egyke közös példányhoz ad hozzáférést. A szerkezeti mintáknál a Helyettes az elérést szabályozza, a Díszítő viselkedést ad hozzá, az Összetétel részeket és csoportokat kezel egységesen. A viselkedési minták közül a Stratégia algoritmust cserél, a Sablonfüggvény sorrendet rögzít. A Figyelő értesít, az Iterátor bejár, a Parancs kérést tárol, a Kezelési lánc továbbítja a kérést az illetékeshez.
+
+A kiadáshoz megbecsülöm az időt és a függőségeket. A változtatást verziózom, összeillesztéskor tesztelem a közös működést. A CI gyors visszajelzést ad. A kiadható csomag élesítéséről külön is dönthetünk, vagy az ellenőrzések után automatizálhatjuk. Kiadás után figyelem a kétszer kiosztott helyeket és a kimaradt értesítéseket. Így a működésből visszajelzést kapok az eredeti cél teljesüléséről.
+\clearpage
+\section{Húsz gyakorlókérdés mintaválasszal}
+\kiemel{1. Mi a verifikáció és a validáció különbsége?}\par\nopagebreak
+A verifikáció az előírás teljesítését vizsgálja. A validáció azt, hogy a megoldás használható-e a tényleges célra.\par\medskip
+
+\kiemel{2. Mi vezérli a spirálmodell egy fordulóját?}\par\nopagebreak
+A célokhoz tartozó alternatívák és kockázatok értékelése. A bizonytalan részt például prototípussal vizsgáljuk.\par\medskip
+
+\kiemel{3. Mi tartozik a V-modellben az architektúrához?}\par\nopagebreak
+Az integrációs vizsgálat. Az egységek közötti szerződéseket és adatátadást együtt ellenőrizzük.\par\medskip
+
+\kiemel{4. Miben különbözik a Review és a Retrospective?}\par\nopagebreak
+A Review az eredményről és a termék következő lépéseiről szól az érintettekkel. A Retrospective a csapat munkáját javítja.\par\medskip
+
+\kiemel{5. Mire jó a WIP-korlát?}\par\nopagebreak
+Láthatóvá teszi a torlódást, és új munkák indítása helyett a megkezdettek befejezését ösztönzi.\par\medskip
+
+\kiemel{6. Mi a tesztvezérelt fejlesztés ciklusa?}\par\nopagebreak
+Hibázó teszt, legkisebb működő megoldás, majd szerkezeti javítás folyamatos ellenőrzés mellett.\par\medskip
+
+\kiemel{7. Hogyan sérül a helyettesíthetőség?}\par\nopagebreak
+Ha a leszármazott olyan előfeltételt is megkövetel, amelyet az ős kliense nem köteles teljesíteni.\par\medskip
+
+\kiemel{8. Miért nem biztosítja a konstruktoros átadás a DIP-et?}\par\nopagebreak
+Konkrét osztályt is átadhatunk konstruktorban. Az absztrakciótól való függést külön kell kialakítani.\par\medskip
+
+\kiemel{9. Mi a különbség az MVC és az MVVM között?}\par\nopagebreak
+A vezérlő a kérést dolgozza fel. A nézetmodell kötésre alkalmas állapotot és parancsokat tesz elérhetővé.\par\medskip
+
+\kiemel{10. Mi az Egyke egyik kockázata?}\par\nopagebreak
+A módosítható közös állapot összekötheti a teszteket. Az egyszeri létrehozás nem garantálja minden művelet szálbiztonságát.\par\medskip
+
+\clearpage
+\subsection*{Gyakorlókérdések 11--20}
+\kiemel{11. Mikor jobb az Építő a Gyártó műveletnél?}\par\nopagebreak
+Ha sok opcionális lépésből áll össze az eredmény. A Gyártó művelet inkább a konkrét terméktípus kiválasztását engedi át.\par\medskip
+
+\kiemel{12. Miért hasonlít a Helyettes a Díszítőre?}\par\nopagebreak
+Mindkettő közös interfészen delegálhat. Az egyik hozzáférést szabályoz, a másik új felelősséget ad.\par\medskip
+
+\kiemel{13. Mi állítja meg az Összetétel rekurzióját?}\par\nopagebreak
+A levél közvetlenül válaszol. A csoport gyermekeit járja be. Ciklusmentes, véges felépítés szükséges.\par\medskip
+
+\kiemel{14. Mi változik a Stratégia és a Sablonfüggvény esetén?}\par\nopagebreak
+Az előbbinél a delegált algoritmus cserélhető, az utóbbinál a leszármazott a rögzített váz egy lépését írja felül.\par\medskip
+
+\kiemel{15. Miért iratkozik le a Figyelő?}\par\nopagebreak
+A hosszú életű alany hivatkozást tarthat rá. A leiratkozás megszünteti a későbbi értesítéseket is.\par\medskip
+
+\kiemel{16. Mit őriz az Iterátor és mit a Parancs?}\par\nopagebreak
+Az Iterátor a bejárás állapotát, a Parancs a kérés adatait, fogadóját és szükség esetén a visszavonáshoz szükséges értékeket.\par\medskip
+
+\kiemel{17. Mi történik, ha a Kezelési lánc végén sem illetékes senki?}\par\nopagebreak
+A szerződés szerinti alapértelmezett eredmény kell. A példában ez elutasítás.\par\medskip
+
+\kiemel{18. Mikor csúszik a projekt egy késő feladattól?}\par\nopagebreak
+Ha a késés meghaladja a rendelkezésre álló időtartalékot és nincs kompenzáló változtatás. A kritikus úton a tartalék nulla.\par\medskip
+
+\kiemel{19. Hová kerül a GitFlow sürgős javítása?}\par\nopagebreak
+A kiadott változatról indul. A javítás a főágba és a fejlesztési ágba is visszakerül, hogy a következő verzióban megmaradjon.\par\medskip
+
+\kiemel{20. Mi választja el a folyamatos szállítást a folyamatos telepítéstől?}\par\nopagebreak
+Szállításnál a változat kiadható, az élesítés külön döntés lehet. Telepítésnél a sikeres változat automatikusan élesbe jut.\par\medskip
+
+\clearpage
+\section{Egyoldalas összefoglaló}
+\kiemel{Életciklus.} Megvalósíthatóság, követelmények, specifikáció, architektúra, részletes terv, implementáció, integráció, ellenőrzés, átadás és karbantartás. A verifikáció az előírást, a validáció a tényleges igényt vizsgálja.
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Megközelítés & A döntő ismertetőjegy\\\midrule
+Vízesés, spirál, V & Egymásra épülő fázisok, kockázatvezérelt fordulók, illetve a tervezési szintekhez rendelt tesztek.\\
+Scrum & Product Owner, Scrum Master, fejlesztők. Sprint, tervezés, napi egyeztetés, Review és Retrospective.\\
+Kanban, XP & Áramlás és WIP-korlát, illetve rövid mérnöki visszacsatolás, tesztvezérelt fejlesztés és páros programozás.\\\bottomrule
+\end{tabularx}
+
+\kiemel{SOLID.} S: egy ok a változásra. O: bővítés a stabil rész módosítása nélkül. L: a kliens szerződése megmarad. I: kliensre szabott felületek. D: a részletek az absztrakcióhoz igazodnak.
+
+\kiemel{Architektúra.} MV: modell és nézet. MVC: a vezérlő kezeli a bemenetet. MVVM: a nézetmodell állapotot és parancsokat kínál adatkötéshez.
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Csoport & Minták és céljuk\\\midrule
+Létrehozási & Egyke: egy példány. Gyártó művelet: a leszármazott választ terméket. Építő: összeállítás lépésekből.\\
+Szerkezeti & Helyettes: elérés. Díszítő: viselkedésbővítés. Összetétel: levél és csoport közös felülettel.\\
+Viselkedési & Stratégia: algoritmuscsere. Sablonfüggvény: rögzített sorrend. Figyelő: értesítés. Iterátor: bejárás. Parancs: kérés objektumként. Kezelési lánc: továbbítás.\\\bottomrule
+\end{tabularx}
+
+\kiemel{Projekt.} Idő, költség, hatókör. A kritikus út a leghosszabb függőségi út. A kockázatot hatás és valószínűség szerint értékeljük, felelőst és választ rendelünk hozzá.
+
+\kiemel{VCS és DevOps.} Helyi, központosított, elosztott. Revízió, ág, címke, közös ős, összeillesztés és konfliktusfeloldás. GitFlow: main, develop, feature, release, hotfix. CI ellenőriz, delivery kiadhatóvá tesz, deployment automatikusan élesít. Utána mérés és visszacsatolás.
+
+\kiemel{Clean Code.} Beszédes név, kis felelősség, DRY, KISS, YAGNI. A refaktorálás őrzi a viselkedést. Válaszd szét az üzleti elutasítást és a technikai hibát.
+\clearpage
+\section{TopRoutes: tervezési döntések a szakdolgozatomban}
+\kiemel{Mit mutatnék be a bizottságnak?} A TopRoutes három alkalmazáspárból áll. A mászói, a szervezeti és az adminisztrátori felülethez külön React és TypeScript kliens, illetve ASP.NET Core Web API tartozik. Egy verseny eredménylistáján keresztül végig tudom vezetni, hol történik az adatlekérés, az üzleti számítás és a megjelenítés.
+
+\subsection{Egy eredménylista útja}
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize\sffamily]
+\node[box] (a) at (0,0) {React kliens\\competitionResultsApi.ts};
+\node[box] (b) at (8,0) {User.WebApi\\CompetitionResultsController};
+\node[box] (c) at (8,-2.1) {Application\\«interface» ICompetitionResultsService};
+\node[box] (d) at (8,-4.2) {Infrastructure\\CompetitionResultsService};
+\node[box] (e) at (0,-4.2) {Application\\CompetitionResultCalculator};
+\node[box] (f) at (0,-2.1) {Szervezeti és felhasználói\\adatbázis};
+\draw[->] (a)--node[lab,above]{HTTP GET}(b);
+\draw[dashed,-{Straight Barb}] (b)--node[lab,right]{ResultsAsync}(c);
+\draw[dashed,-{Triangle[open,length=3mm]}] (d)--node[lab,right]{megvalósítja}(c);
+\draw[->] (d)--node[lab,above]{pontozás}(e);
+\draw[->] (d.north west)--node[lab,above,sloped]{EF Core}(f.south east);
+\end{tikzpicture}
+\end{center}
+A kliens az összesített eredménylista lekéréséhez a szervezet és a verseny azonosítóját, valamint a lapozási adatokat adja át. A vezérlő az interfészen keresztül hívja a szolgáltatást. A megvalósítás összegyűjti a versenyeredményeket és a résztvevőket. A számítást külön C\#-osztály végzi.
+
+\kiemel{Miért fontos a műveletek sorrendje?} A kliens 50 sort kér egyszerre. A szolgáltatás a teljes rangsor alapján ad helyezést, és csak az adott oldalhoz szükséges neveket kéri le. Ha az 50. és 51. sor között holtverseny van, a következő lap első versenyzője is megtarthatja az 50. helyet. A lap elején újraindított számozás hibás lenne.
+
+\kiemel{Függőségmegfordítás és injektálás.} A vezérlő az alkalmazási réteg szerződését ismeri. A konkrét osztály hozzárendelése az infrastruktúra regisztrációjában történik. A regisztráció lényegi sora:
+\begin{lstlisting}[language={}]
+services.AddScoped<ICompetitionResultsService, CompetitionResultsService>();
+\end{lstlisting}
+Az interfésztől való függés a DIP példája. A konstruktoron át kapott szolgáltatás a DI technikáját szemlélteti. A szokásos HTTP-kérés hatókörén belül ugyanahhoz a regisztrációhoz ugyanaz a szolgáltatáspéldány tartozik.
+
+\proba{Ez klasszikus szerveroldali MVC?}{A Web API vezérlője adatot ad vissza. A rangsort a React kliens jeleníti meg. A vezérlő jelenléte önmagában nem jelenti azt, hogy az ASP.NET szerver HTML-nézetet készít.}
+
+\clearpage
+\subsection{Figyelő jellegű működés a mászók chatjében}
+Két mászó beszélget. Amikor Anna gépelni kezd, Béla felületén megjelenhet a gépelésjelző. Ez rövid életű állapot. A felületnek akkor is el kell tüntetnie, ha a gépelés végét jelző üzenet elmarad.
+
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize\sffamily]
+\foreach \x/\name in {0/Anna kliense,4/UserChatHub,8.5/Publisher,12.7/Béla kliense}{
+\node[box] at (\x,0) {\name};
+\draw[dashed] (\x,-.4)--(\x,-4.9);}
+\draw[-{Straight Barb}] (0,-1.05)--node[lab,above]{SetTyping(id, true)}(4,-1.05);
+\draw[->] (4,-1.4)--(5.1,-1.4)--(5.1,-2.15)--(4,-2.15);
+\node[lab,anchor=west] at (5.25,-1.8) {címzettek lekérése, küldő kihagyása};
+\draw[-{Straight Barb}] (4,-2.95)--node[lab,above]{TypingChangedAsync}(8.5,-2.95);
+\draw[-{Straight Barb}] (8.5,-3.85)--node[lab,above]{TypingChanged}(12.7,-3.85);
+\node[lab,anchor=east] at (12.7,-4.6) {jelző frissítése és időzítő indítása};
+\end{tikzpicture}
+\end{center}
+A kliens a SignalR-kapcsolaton kezelőt regisztrál a \texttt{TypingChanged} eseményre. A feldolgozás kulcsa a beszélgetés és a gépelő mászó azonosítója együtt. Újabb aktív jelzés újraindítja a négy másodperces időzítőt. A gépelés vége azonnal törli a jelzést. Újracsatlakozáskor a kliens alaphelyzetbe állítja a gépelési adatokat.
+
+\kiemel{A minta határa.} Az eseményre regisztrált visszahívás a Figyelő mintával magyarázható. A két kliens között hálózati üzenet közlekedik, a címzetteket a szerver határozza meg. A korábbi helyi C\#-eseményes példához képest itt a kapcsolat megszakadása is része a problémának.
+
+\subsection{Meglévő megoldás és lehetséges továbbfejlesztés}
+A pontozó jelenleg a \texttt{ScoringSystem} értéke alapján választ. A népszerűségalapú mód az összesített pontokat, a másik mód a nehézségi fokozatonkénti teljesítéseket hasonlítja össze. A két szabály jelenleg ugyanabban a számítóosztályban van.
+
+\proba{Hol alkalmaznám a Stratégia mintát?}{Ha újabb versenyszabályok jelennének meg, külön pontozási stratégiákba szervezném az eredményképzést és az összehasonlítást. Ugyanazt a stratégiát használnám a rendezéshez és a holtverseny felismeréséhez. A T10 és T11 tesztekkel ellenőrizném, hogy a korábbi viselkedés megmaradt. Ez tervezési javaslat.}
+
+\vfill
+{\footnotesize\raggedright\textit{Egységes falmászótermi webalkalmazás}, a PDF 46., 48., 50. és 75. oldala. TopRoutes \texttt{8fab3854}:\\
+\texttt{CompetitionResultsController.cs}, \texttt{CompetitionResultsService.cs}, \texttt{DependencyInjection.cs}, \texttt{UserChatHub.cs}, \texttt{UserChatRealtimePublisher.cs}, \texttt{useUserChatRealtime.ts}.\par}
 \end{document}
 
